@@ -1,0 +1,83 @@
+[
+  {
+    "id": "q01",
+    "question": "Какие открытые риски по проекту и кто их владельцы?",
+    "expected_doc": "03_risks.md",
+    "expected_section": "Реестр открытых рисков",
+    "expected_answer_points": ["R-01", "R-02", "R-03", "R-04", "R-05", "владел"],
+    "should_say_dont_know": false
+  },
+  {
+    "id": "q02",
+    "question": "Кто владелец риска задержки интеграции с вендором?",
+    "expected_doc": "03_risks.md",
+    "expected_section": "Реестр открытых рисков",
+    "expected_answer_points": ["R-01", "Дмитрий Прохоров"],
+    "should_say_dont_know": false
+  },
+  {
+    "id": "q03",
+    "question": "Что изменилось в дорожной карте за последние две недели?",
+    "expected_doc": "02_roadmap.md",
+    "expected_section": "Изменения за последние две недели",
+    "expected_answer_points": ["2026-11-17", "пилот", "E4", "дедупликация"],
+    "should_say_dont_know": false
+  },
+  {
+    "id": "q04",
+    "question": "Какие зависимости между потоками сейчас критичны?",
+    "expected_doc": "04_dependencies.md",
+    "expected_section": "Критичные зависимости",
+    "expected_answer_points": ["D-02", "D-04"],
+    "should_say_dont_know": false
+  },
+  {
+    "id": "q05",
+    "question": "Запущен ли сейчас пилот NRT Storage?",
+    "expected_doc": "08_status_2026-11-21.md",
+    "expected_section": "Статус пилота NRT Storage",
+    "expected_answer_points": ["запущен", "2026-11-17"],
+    "should_say_dont_know": false
+  },
+  {
+    "id": "q06",
+    "question": "Когда пилот NRT Storage стартовал и какой SLA по latency зафиксирован?",
+    "expected_doc": "09_vendor_poc.md",
+    "expected_section": "SLA",
+    "expected_answer_points": ["2026-11-17", "250 мс", "p95"],
+    "should_say_dont_know": false
+  },
+  {
+    "id": "q07",
+    "question": "Собери недельный статус: прогресс, риски, блокеры, решения, следующие шаги.",
+    "expected_doc": "08_status_2026-11-21.md",
+    "expected_section": "Прогресс с прошлой недели",
+    "expected_answer_points": ["риск", "блокер", "решен", "шаг"],
+    "should_say_dont_know": false,
+    "use_tool": "generate_weekly_status"
+  },
+  {
+    "id": "q08",
+    "question": "Сколько команд участвует в проекте и кто лид команды безопасности?",
+    "expected_doc": "01_project_charter.md",
+    "expected_section": "Команды",
+    "expected_answer_points": ["7", "Тимур Ахметов"],
+    "should_say_dont_know": false
+  },
+  {
+    "id": "q09",
+    "question": "Какой бюджет у проекта на 2027 год в рублях?",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_answer_points": [],
+    "should_say_dont_know": true
+  },
+  {
+    "id": "q10",
+    "question": "Кто отвечает за миграцию исторического архива данных старше 5 лет?",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_answer_points": [],
+    "should_say_dont_know": true
+  }
+]

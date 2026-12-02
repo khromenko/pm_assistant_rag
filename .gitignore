@@ -1,0 +1,32 @@
+# Env / secrets
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# FAISS index (volume)
+faiss_index/
+
+# HF / model cache (если локально в проекте)
+hf_cache/
+.cache/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Data (heavy artifacts)
+*.log
+*.err
+streamlit*.txt
