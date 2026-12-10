@@ -142,6 +142,10 @@ uv run python scripts/evaluate.py --retrieval-only   # без затрат на 
 uv run python scripts/evaluate.py --json-out eval_results.json
 ```
 
+> Цифры выше — этап 1 (10 вопросов). Актуальные метрики этапа 2 (30 вопросов, судья,
+> регресс-гейт) — в разделе [«Эксплуатация»](#11-эксплуатация-этап-2) и в файлах
+> `data/eval/baseline.json` / `data/eval/p7_after_guardrails.json`.
+
 **Ручная выборка citation accuracy:** 5 ответов проверены вручную — все цитаты
 указывают на реальные секции процитированных документов (см. `docs/DEMO.md`).
 Автоматическая метрика 80% намеренно строгая (ловит неточные названия секций).
@@ -187,6 +191,128 @@ uv run python scripts/evaluate.py --json-out eval_results.json
 - Инкрементальная переиндексация при изменении документов.
 - Расширение golden-набора и метрики faithfulness (RAGAS-подобные).
 - Более крупная эмбеддинг-модель при росте домена.
+
+## 11. Эксплуатация (этап 2)
+
+Всё ниже измерено на этом стенде (DeepSeek, 10 синтетических документов, 55 чанков);
+цифры взяты из файлов прогонов в репозитории, не «на глаз».
+
+### 11.1 Трейсинг и разбор инцидентов
+
+Каждый запрос оставляет одну строку в `data/traces/traces.jsonl` (JSONL): `request_id`,
+маршрут, `retrieval` (`doc_id`/`section`/`score`/`chunk_id` — без текстов документов),
+`prompt_version`, `config_hash`, модель, ответ, цитаты, `don_t_know`, латентность по фазам,
+токены, `cost_rub`, `status`, `guardrails`.
+`request_id` возвращается клиенту заголовком `X-Request-ID` и в теле ответа:
+
+```bash
+curl -i -X POST localhost:8000/ask -H "Content-Type: application/json" \
+  -d '{"question":"Кто владелец риска R-01?"}' | grep -i x-request-id
+grep '<request_id>' data/traces/traces.jsonl | python -m json.tool
+grep '"status": "error"' data/traces/traces.jsonl      # все сбои
+```
+
+Бэкенды выбираются конфигом `traces.backend`: `jsonl` (по умолчанию) | `langfuse` | `both` | `null`.
+Образец обезличенных трейсов в git — `docs/traces_example.jsonl`; рабочие трейсы не коммитятся.
+ПДн и токены маскируются до записи (`app/pii.py`).
+
+### 11.2 Evals и регресс-гейт
+
+Golden-набор — 30 вопросов по категориям §2.2 (факт 6, сводные 6, версии 5, ловушки 6,
+вне домена 4, числа/владельцы 3).
+
+```bash
+python scripts/evaluate.py --retrieval-only                     # без LLM и затрат
+python scripts/evaluate.py --baseline data/eval/baseline.json    # полноценный гейт
+```
+
+| Метрика | Baseline | После guardrails (принятая версия) | Цель §2.2 |
+|---|---|---|---|
+| retrieval hit@4 | 96.55% (28/29) | 96.55% | ≥95% |
+| citation validity | 100% | 100% | 100% |
+| citation accuracy (auto) | 78.95% | **89.5%** | ≥85% |
+| groundedness (судья ≥4) | 100% | 100% | ≥80% |
+| don't-know correctness | 96.67% | 96.67% | 100% |
+| answer relevance | 100% | 100% | ≥85% |
+| p50 / p95 latency | 1315 / 2773 мс | 1418 / 2970 мс | p95 ≤ 6 с |
+
+Единственный провал don't-know — q21 (вопрос про изменение влияния R-01): нужный раздел
+`08_status` выходит на 5-е место в retrieval, модель честно отказывается. Оставлен в наборе
+как индикатор.
+
+Гейт: падение >2 п.п. по любой ключевой метрике или рост p95 >25% → код возврата 1;
+отсутствующая метрика = провал, а не пропуск. Каждый прогон сохраняется в
+`data/eval/history/<ts>_<git-sha>.json` вместе с `prompt_versions` и `config_hash`.
+История хранится в git — по ней видно регресс через месяц.
+
+### 11.3 Дрейф
+
+```bash
+python scripts/drift_report.py                                   # одно окно
+python scripts/drift_report.py --compare data/traces/window_prev.jsonl
+python scripts/drift_report.py --split-at 2026-12-01T00:00:00Z    # разбить один файл
+```
+
+Отчёт: распределение `top1_score` (p10/p50/p90), доля «нет данных», доля низких score,
+разбивка по категориям golden, топ-5 вопросов с падением/ростом качества («было → стало»).
+По 129 трейсам baseline-прогона: top1 p10/p50/p90 = 0.817 / 0.861 / 0.893, don't-know 36.4%
+(ловушки и вне-домена), низкий score 0%, ошибок 0%.
+
+Честная оговорка: «прошлой недели» в трейсах не существует, синтетику не подставляем —
+сравнение идёт по двум реальным окнам (например, до и после изменения промпта).
+
+### 11.4 Стоимость
+
+```bash
+python scripts/cost_report.py    # ₽/ответ, ₽/1000 ответов, распределение по провайдерам
+```
+
+DeepSeek `deepseek-chat`: **0.0857 ₽ за ответ, 85.72 ₽ за 1000 ответов** (вход 5283 / выход 2251
+токенов на 4 ответа). Допущения: цена cache-miss + peak hours (верхняя граница — трейсы не
+различают cache hit), курс USD→₽ фиксирован 80.0 в `config.yaml`, тарифы с датой и ссылкой
+в `app/cost.py`. Ollama — 0 ₽ за API (электричество не считаем). Неизвестная модель → исключение,
+а не «0 ₽ по умолчанию».
+
+### 11.5 Guardrails
+
+| Guardrail | Поведение | Тесты |
+|---|---|---|
+| Ответ без валидной цитаты | заменяется на «Не удалось подтвердить ответ по документам.» | `tests/test_rag.py`, `tests/test_guardrails.py` |
+| Вопрос вне домена | порог по top1; на этом корпусе не разделяет (0.78 vs 0.86) — записано честно, основной барьер промпт + цитаты | `test_domain_gate_threshold` |
+| Лимиты запроса | длина вопроса 1000 (API: max 2000), `max_tokens` 700, таймаут 30 с | `test_question_length_limit…`, `test_llm_limits_are_applied…` |
+| Fallback провайдеров | цепочка `LLM_FALLBACK_PROVIDERS`, в трейсе `provider_used`/`fallbacks_used` | `test_fallback_uses_second_provider…` |
+| PII в трейсах | email/телефоны/токены маскируются до записи | `test_pii.py`, `test_trace_masks_pii…` |
+| Prompt injection | фрагменты в маркерах «данные, не инструкции» + вырезание строк-инструкций | `test_sanitize_removes_instruction_lines`, `test_injected_instruction_never_reaches_the_llm` |
+
+### 11.6 Нагрузка и отказы
+
+```bash
+python scripts/load_test.py --concurrency 5 --duration 60 --ramp 5
+```
+
+Щадящий профиль для демо (5 конкурентных, 60 с): **174 запроса, 0 ошибок, 0×429,
+p50 1629 мс, p95 2623 мс, p99 3697 мс** (`data/load/20261210T104037Z.json`).
+Полный профиль из ТЗ (50×5 мин) не запускался — требует согласования бюджета (~500–900 ₽
+по оценке); скрипт готов, сценарий описан в runbook.
+
+Сценарии отказа проверены тестами на уровне API: пустой индекс → 503 с `X-Request-ID`,
+все провайдеры недоступны → 502, таймаут LLM → 502 с текстом ошибки в трейсе.
+`/health` при недоступном индексе отдаёт `index_ready=false`, а не 500.
+
+### 11.7 Сменные бэкенды
+
+- Трейсы: `jsonl` (по умолчанию) | `langfuse` | `both` (LANGFUSE_* в `.env`).
+- Индекс: `faiss` (по умолчанию) | `clickhouse`, один интерфейс `app/index`, сравнение —
+  `python scripts/index_parity.py` (hit@k, совпадение top-1, расхождение score).
+  ClickHouse поднимается профилем `observability` в `docker-compose.yml`; на этом стенде
+  живой прогон заблокирован сетью Docker Desktop (pull → EOF на auth.docker.io), адаптер
+  проверен тестами. Дефолтный `docker compose up` от внешних сервисов не зависит.
+
+### 11.8 Документы эксплуатации
+
+- `docs/RUNBOOK.md` — симптом → куда смотреть → что делать, порядок релиза и откат.
+- `docs/DEMO.md` — сценарии демо и инструкция, как снять три скриншота для отчёта.
+- `CHANGELOG.md` — каждая порция с цифрами до/после.
 
 ## Структура репозитория
 

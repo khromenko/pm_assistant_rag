@@ -1,0 +1,22 @@
+{
+  "url": "http://localhost:8100",
+  "concurrency": 5,
+  "duration_s": 60.0,
+  "ramp_s": 5.0,
+  "started_at": "2026-12-10T10:40:37Z",
+  "requests": 174,
+  "ok": 174,
+  "error_share": 0.0,
+  "rate_limited": 0,
+  "statuses": {
+    "200": 174
+  },
+  "rps": 2.9,
+  "latency_ms": {
+    "p50": 1629,
+    "p95": 2623,
+    "p99": 3697,
+    "max": 4000
+  },
+  "sample_errors": []
+}

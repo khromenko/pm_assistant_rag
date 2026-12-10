@@ -112,8 +112,62 @@ uv run python scripts/evaluate.py --retrieval-only
 uv run python scripts/evaluate.py --json-out eval_results.json
 ```
 
-**Ожидаемый результат (эталон текущей версии):**
-- Retrieval hit rate: 100% (9 retrieval-вопросов)
-- Don't-know correctness: 100%
-- Citation accuracy (auto): 80%
-- Latency p50 / p95: ≈1.5 с / ≈6 с
+**Ожидаемый результат (факт, `data/eval/p7_after_guardrails.json`):**
+- Retrieval hit rate: 96.55% (28 из 29 retrieval-вопросов на 30 вопросах golden)
+- Don't-know correctness: 96.67%
+- Citation validity: 100%, citation accuracy (auto): 89.5%
+- Groundedness (судья ≥4): 100%, answer relevance: 100%
+- Latency p50 / p95: 1418 / 2970 мс
+
+---
+
+## Этап 2: как снять три скриншота для отчёта
+
+Скриншоты снимаются с реальных прогонов (ничего не подрисовывать). Команды — из корня репозитория,
+окружение `.venv-linux` (в WSL) или `uv run` (Windows).
+
+### Скриншот 1. Отчёт evals с зелёным гейтом
+
+```bash
+.venv-linux/bin/python scripts/evaluate.py --baseline data/eval/baseline.json
+```
+
+На снимке должно быть видно: блок «ОЦЕНКА КАЧЕСТВА», все 7 метрик
+(retrieval hit rate, citation validity/accuracy, groundedness, don't-know, relevance, p50/p95),
+таблицу по категориям и последнюю строку **«РЕГРЕСС-ГЕЙТ: OK (baseline …)»**.
+Стоимость прогона — около 5 ₽ (60 LLM-вызовов), длительность ~4–5 минут.
+
+### Скриншот 2. Отчёт по дрейфу
+
+```bash
+.venv-linux/bin/python scripts/drift_report.py
+```
+
+На снимке: «запросов N, с retrieval N», распределение top1 score p10/p50/p90,
+доля don't-know, разбивка по категориям (факт / сводные / версии / ловушки / вне домена).
+Если есть второе окно трейсов (например, снимок до изменения):
+
+```bash
+.venv-linux/bin/python scripts/drift_report.py --compare data/traces/window_baseline_p5.jsonl
+```
+тогда на снимке добавляется таблица «Падения (топ)» с колонками было/стало/Δscore/Δdk.
+
+### Скриншот 3. Трейс с request_id
+
+```bash
+# 1) сделать запрос и забрать request_id из заголовка
+curl -i -s -X POST http://localhost:8000/ask \
+  -H "Content-Type: application/json" \
+  -d '{"question":"Кто владелец риска R-01?"}' | tee /tmp/ask.txt | grep -i x-request-id
+
+# 2) найти эту же строку в трейсе
+RID=$(grep -i '^x-request-id:' /tmp/ask.txt | tr -d '\r' | awk '{print $2}')
+grep "$RID" data/traces/traces.jsonl | python -m json.tool
+```
+
+На снимке: заголовок ответа `x-request-id` и JSON трейса, где совпадает `request_id`
+и видны `retrieval[]` со score, `prompt_version`, `config_hash`, `latency_ms`, `tokens`,
+`cost_rub`, `status`, `guardrails`.
+
+Файлы скриншотов положить в `docs/img/` и вставить в README в раздел «Эксплуатация»
+(строки про отчёты) — имена: `evals_report.png`, `drift_report.png`, `trace_request_id.png`.
