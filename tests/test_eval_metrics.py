@@ -296,3 +296,36 @@ def test_gate_fails_on_latency_growth_when_enabled():
     assert compare_with_baseline(
         _metrics(latency_p95_ms=3700), _metrics(), check_latency=True
     ) == []
+
+
+def test_recompute_refuses_legacy_runs_without_answers(tmp_path):
+    """Старые прогоны (до P5) не хранят ответы — пересчёт метрик по ним невозможен."""
+    import json
+
+    from scripts.evaluate import recompute_citation_metrics
+
+    legacy = tmp_path / "legacy.json"
+    legacy.write_text(
+        json.dumps(
+            {
+                "n_questions": 1,
+                "rows": [
+                    {
+                        "id": "q01",
+                        "question": "Q",
+                        "retrieval_hit": True,
+                        "dont_know": False,
+                        "dont_know_ok": True,
+                        "citations": [["03_risks.md", "Реестр открытых рисков"]],
+                        "citations_valid": True,
+                        "latency_ms": 100,
+                    }
+                ],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="без текстов ответов"):
+        recompute_citation_metrics(legacy)

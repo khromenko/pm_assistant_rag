@@ -302,6 +302,13 @@ def recompute_citation_metrics(path: Path) -> dict:
     index = SectionIndex.from_documents(load_documents(get_settings().docs_path))
 
     for row in result["rows"]:
+        # Runs written before the category field existed are still recomputable.
+        row.setdefault("category", "unknown")
+        if "answer" not in row:
+            raise ValueError(
+                f"Прогон {path} сохранён без текстов ответов (формат до P5) — "
+                "метрики цитат по нему пересчитать нельзя; перезапустите evals."
+            )
         if row.get("dont_know"):
             row.update(
                 citations_total=0,
