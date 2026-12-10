@@ -61,7 +61,10 @@ def test_route_deterministic_dependencies():
 
 def test_route_deterministic_status():
     fake = MagicMock()
-    report = "# Статус\n1. Прогресс [08_status_2026-11-21.md, 1]"
+    report = (
+        "# Статус\n1. Прогресс "
+        "[08_status_2026-11-21.md, 1. Прогресс с прошлой недели]"
+    )
     fake.invoke.return_value = MagicMock(content=report)
     fake_scored = [
         (DummyDoc("08_status_2026-11-21.md", "1", "x"), 0.9),

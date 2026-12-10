@@ -22,6 +22,11 @@ YAML_FIELDS: dict[str, tuple[str, ...]] = {
     "llm_provider": ("llm", "provider"),
     "llm_model": ("llm", "model"),
     "llm_temperature": ("llm", "temperature"),
+    "llm_max_tokens": ("llm", "max_tokens"),
+    "llm_timeout_s": ("llm", "timeout_s"),
+    "llm_fallback_providers": ("llm", "fallback_providers"),
+    "max_question_chars": ("limits", "max_question_chars"),
+    "domain_min_score": ("limits", "domain_min_score"),
     "embed_model": ("rag", "embed_model"),
     "chunk_size": ("rag", "chunk_size"),
     "chunk_overlap": ("rag", "chunk_overlap"),
@@ -110,6 +115,10 @@ class Settings(BaseSettings):
     llm_provider: str = Field(default="deepseek")  # deepseek | openai | gigachat | ollama
     llm_model: str = Field(default="deepseek-chat")
     llm_temperature: float = Field(default=0.1)
+    llm_max_tokens: int = Field(default=700)
+    llm_timeout_s: float = Field(default=30.0)
+    # Comma-separated providers tried after the primary one (ТЗ §2.4).
+    llm_fallback_providers: str = Field(default="")
 
     deepseek_api_key: str = Field(default="")
     deepseek_base_url: str = Field(default="https://api.deepseek.com")
@@ -147,6 +156,13 @@ class Settings(BaseSettings):
     langfuse_host: str = Field(default="http://localhost:3000")
     langfuse_public_key: str = Field(default="")
     langfuse_secret_key: str = Field(default="")
+
+    # --- Limits and domain gate (ТЗ §2.4) ---
+    max_question_chars: int = Field(default=1000)
+    # None -> use min_score. Kept separate so the domain gate can be tuned
+    # without touching retrieval relevance (finding: on this corpus the score
+    # does not separate out-of-domain questions, see CHANGELOG P6).
+    domain_min_score: float | None = Field(default=None)
 
     # --- Cost (§2.5): fixed FX rate, tariffs live in app/cost.py ---
     cost_usd_rub_rate: float = Field(default=80.0)
@@ -191,13 +207,15 @@ def apply_hf_env() -> None:
     os.environ.setdefault("HF_HUB_DISABLE_IMPLICIT_TOKEN", "1")
 
 
-def get_llm():
-    """Build an LLM client for the configured provider (lazy imports).
+def get_llm(provider: str | None = None):
+    """Build an LLM client for the given provider (default: configured one).
 
-    Returns a LangChain chat model supporting ``.invoke(messages)``.
+    Returns a LangChain chat model supporting ``.invoke(messages)``. Request
+    limits from config (``llm.max_tokens``, ``llm.timeout_s``) are applied here,
+    so every provider path is bounded (ТЗ §2.4).
     """
     settings = get_settings()
-    provider = settings.llm_provider.lower()
+    provider = (provider or settings.llm_provider).lower()
 
     if provider in {"deepseek", "openai"}:
         from langchain_openai import ChatOpenAI
@@ -219,6 +237,8 @@ def get_llm():
             api_key=api_key,
             base_url=base_url,
             temperature=settings.llm_temperature,
+            max_tokens=settings.llm_max_tokens,
+            timeout=settings.llm_timeout_s,
         )
 
     if provider == "gigachat":
@@ -236,6 +256,7 @@ def get_llm():
             scope=settings.gigachat_scope,
             model=settings.llm_model if settings.llm_model != "deepseek-chat" else "GigaChat",
             temperature=settings.llm_temperature,
+            max_tokens=settings.llm_max_tokens,
             verify_ssl_certs=False,
         )
 
@@ -246,6 +267,8 @@ def get_llm():
             base_url=settings.ollama_base_url,
             model=settings.llm_model,
             temperature=settings.llm_temperature,
+            num_predict=settings.llm_max_tokens,
+            timeout=settings.llm_timeout_s,
         )
 
-    raise RuntimeError(f"Unknown LLM_PROVIDER: {settings.llm_provider!r}")
+    raise RuntimeError(f"Unknown LLM_PROVIDER: {provider!r}")

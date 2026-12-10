@@ -31,9 +31,9 @@ def test_manifest_declares_core_prompts_with_existing_files():
 
 def test_get_prompt_returns_versioned_text_matching_manifest_file():
     prompt = get_prompt("answer", prompts_dir=PROMPTS_DIR)
-    assert prompt.version == "v1"
+    assert prompt.version == "v3"  # latest declared version wins
     assert prompt.name == "answer"
-    assert prompt.path.name == "answer_v1.md"
+    assert prompt.path.name == "answer_v3.md"
     expected = prompt.path.read_text(encoding="utf-8").rstrip("\n")
     assert prompt.text == expected
     assert prompt.sha256 == hashlib.sha256(expected.encode("utf-8")).hexdigest()
@@ -56,7 +56,7 @@ def test_missing_prompt_file_is_reported(tmp_path):
 
 
 def test_versions_listed_in_manifest_order():
-    assert versions("answer", prompts_dir=PROMPTS_DIR) == ["v1"]
+    assert versions("answer", prompts_dir=PROMPTS_DIR) == ["v1", "v2", "v3"]
 
 
 def test_legacy_module_exports_still_come_from_files():

@@ -10,6 +10,7 @@ from app.eval_metrics import (
     check_citations,
     compare_with_baseline,
     split_citations,
+    split_sentences,
     stems,
     terms,
 )
@@ -108,6 +109,37 @@ def test_citation_support_ignores_words_from_the_citation_itself():
 
     assert check.all_valid
     assert check.all_supported, check.unsupported
+
+
+def test_split_sentences_does_not_break_numbered_section_titles():
+    """`[07_status.md, 4. Принятые решения]` must survive sentence splitting."""
+    text = (
+        "Решения: S1 сдвиг пилота [07_status_2026-11-14.md, 4. Принятые решения]. "
+        "Второе предложение без ссылки."
+    )
+    pieces = split_sentences(text)
+
+    assert len(pieces) == 2
+    assert "[07_status_2026-11-14.md, 4. Принятые решения]" in pieces[0]
+    assert split_citations(pieces[0]) == [("07_status_2026-11-14.md", "4. Принятые решения")]
+
+
+def test_numbered_section_citation_is_counted():
+    index = SectionIndex.from_documents(
+        [
+            {
+                "doc_id": "07_status_2026-11-14.md",
+                "section": "4. Принятые решения",
+                "text": "Решение S1: сдвинуть начало пилота NRT Storage на 2026-11-17",
+            }
+        ]
+    )
+    answer = "Решение S1: сдвиг пилота на 2026-11-17 [07_status_2026-11-14.md, 4. Принятые решения]."
+
+    check = check_citations(answer, index)
+
+    assert check.total == 1
+    assert check.all_valid and check.all_supported
 
 
 # --- aggregate ---------------------------------------------------------------

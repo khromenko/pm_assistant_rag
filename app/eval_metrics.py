@@ -39,11 +39,43 @@ def split_citations(answer: str) -> list[tuple[str, str]]:
     return [(doc.strip(), section.strip()) for doc, section in CITATION_RE.findall(answer or "")]
 
 
+def split_sentences(answer: str) -> list[str]:
+    """Split text into sentences without breaking bracketed citations.
+
+    A naive split on ``[.!?]\\s+`` cuts ``[07_status.md, 4. Принятые решения]`` in
+    half, which silently broke the term-overlap check (and produced fake
+    "unsupported citation" rows). Brackets are tracked explicitly.
+    """
+    pieces: list[str] = []
+    buffer: list[str] = []
+    depth = 0
+    for index, char in enumerate(answer or ""):
+        buffer.append(char)
+        if char == "[":
+            depth += 1
+        elif char == "]":
+            depth = max(0, depth - 1)
+        elif depth == 0:
+            next_char = answer[index + 1] if index + 1 < len(answer) else ""
+            if char in ".!?" and (next_char == "" or next_char.isspace()):
+                pieces.append("".join(buffer))
+                buffer = []
+            elif char == "\n":
+                pieces.append("".join(buffer))
+                buffer = []
+    if buffer:
+        pieces.append("".join(buffer))
+    return [piece.strip() for piece in pieces if piece.strip()]
+
+
+def split_paragraphs(answer: str) -> list[str]:
+    return [part for part in re.split(r"\n\s*\n", answer or "") if part.strip()]
+
+
 def sentences_with_citations(answer: str) -> list[tuple[str, list[tuple[str, str]]]]:
     """Split the answer into sentences and attach the citations found in each."""
-    pieces = re.split(r"(?<=[.!?])\s+|\n+", answer or "")
     result: list[tuple[str, list[tuple[str, str]]]] = []
-    for piece in pieces:
+    for piece in split_sentences(answer):
         cites = split_citations(piece)
         if cites:
             result.append((piece, cites))
@@ -105,14 +137,20 @@ class CitationCheck:
 def check_citations(answer: str, index: SectionIndex) -> CitationCheck:
     """Check existence and term-overlap support for every citation in the answer.
 
-    The sentence is compared *without* its own citation markers: doc ids and
-    section titles inside ``[...]`` would otherwise leak into the term set and
-    depress the overlap for perfectly grounded answers. Section titles count as
-    part of the cited section, and stems absorb Russian inflection.
+    Support is evaluated at paragraph level: a citation usually closes a bullet
+    or a paragraph, so it is checked against every sentence of that paragraph and
+    counts as supported if any of them overlaps the cited section. Sentence text
+    excludes its own citation markers (doc ids inside ``[...]`` would otherwise
+    leak into the term set), section titles count as part of the cited section,
+    and stems absorb Russian inflection.
     """
     check = CitationCheck()
-    for sentence, cites in sentences_with_citations(answer):
-        sentence_stems = stems(CITATION_RE.sub(" ", sentence))
+    for paragraph in split_paragraphs(answer):
+        cites = split_citations(paragraph)
+        if not cites:
+            continue
+        paragraph_stems = [stems(CITATION_RE.sub(" ", sentence)) for sentence in split_sentences(paragraph)]
+        paragraph_stems = [item for item in paragraph_stems if item] or [stems(CITATION_RE.sub(" ", paragraph))]
         for doc_id, section in cites:
             check.total += 1
             found = index.find_section(doc_id, section)
@@ -122,11 +160,11 @@ def check_citations(answer: str, index: SectionIndex) -> CitationCheck:
             check.existing += 1
             title, text = found
             section_stems = stems(f"{title} {text}")
-            if not sentence_stems or not section_stems:
+            if not section_stems:
                 check.supported += 1
                 continue
-            overlap = len(sentence_stems & section_stems) / len(sentence_stems)
-            if overlap >= SUPPORT_THRESHOLD:
+            overlaps = [len(item & section_stems) / len(item) for item in paragraph_stems]
+            if max(overlaps) >= SUPPORT_THRESHOLD:
                 check.supported += 1
             else:
                 check.unsupported.append((doc_id, section))

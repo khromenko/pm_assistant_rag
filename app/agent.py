@@ -372,16 +372,15 @@ def generate_weekly_status(
     context = _build_context(scored)
     user_prompt = build_weekly_status_user_prompt(context)
 
-    from app.config import get_llm
+    from app.llm import invoke as invoke_llm
 
-    llm = get_llm()
     messages = [
         ("system", WEEKLY_STATUS_PROMPT),
         ("human", user_prompt),
     ]
     llm_watch = Stopwatch()
     try:
-        resp = llm.invoke(messages)
+        result = invoke_llm(messages)
     except Exception as exc:  # noqa: BLE001
         _trace_tool(
             tool="generate_weekly_status",
@@ -396,10 +395,17 @@ def generate_weekly_status(
         )
         raise RuntimeError(f"LLM call failed: {exc}") from exc
     llm_ms = llm_watch.ms()
+    resp = result.response
 
     report = getattr(resp, "content", str(resp)).strip()
     if period:
         report = f"*Период: {period}*\n\n" + report
+
+    # Same citation rule as /ask: a report claiming to be grounded must cite at
+    # least one section that exists in the corpus (§2.4).
+    from app.guardrails import enforce_citation
+
+    report, dont_know, report_flags = enforce_citation(report, False)
 
     prompt_tokens, completion_tokens = usage_tokens(resp)
     from app.rag import _citations_from_answer
@@ -417,6 +423,10 @@ def generate_weekly_status(
             prompt_tokens=prompt_tokens,
             completion_tokens=completion_tokens,
             prompt_name="weekly_status",
+            don_t_know=dont_know,
+            guardrails=report_flags,
+            meta={"provider_used": result.provider, "fallbacks_used": result.fallbacks_used},
+            model_provider=result.provider,
         )
     )
     return WeeklyStatusResponse(

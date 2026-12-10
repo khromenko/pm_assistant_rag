@@ -15,6 +15,13 @@ import time
 from functools import lru_cache
 
 from app.config import get_settings
+from app.guardrails import (
+    QUESTION_TOO_LONG,
+    build_context as build_grounded_context,
+    enforce_citation,
+    is_out_of_domain,
+    question_too_long,
+)
 from app.prompts import (
     ANSWER_SYSTEM_PROMPT,
     DONT_KNOW,
@@ -102,12 +109,9 @@ def _to_source(doc, score: float) -> Source:
 
 
 def _build_context(scored) -> str:
-    parts = []
-    for doc, _ in scored:
-        md = doc.metadata
-        raw = md.get("raw_text", doc.page_content)
-        parts.append(f"[{md.get('doc_id', '')}, {md.get('section', '')}]\n{raw}")
-    return "\n\n".join(parts)
+    """Grounded context with data markers (sanitised against prompt injection)."""
+    context, _sanitized = build_grounded_context(scored)
+    return context
 
 
 def _llm_says_dont_know(answer: str) -> bool:
@@ -154,6 +158,18 @@ def answer_question(
     request_id = request_id or new_request_id()
     start = time.perf_counter()
 
+    # Guard 0: request limits (ТЗ §2.4).
+    if question_too_long(question, settings.max_question_chars):
+        _emit_trace(
+            question=question, route=route, answer=QUESTION_TOO_LONG, retrieval=[],
+            request_id=request_id, don_t_know=True,
+            guardrails=["question_too_long"],
+        )
+        return AskResponse(
+            answer=QUESTION_TOO_LONG, sources=[], dont_know=True,
+            latency_ms=_elapsed_ms(start), request_id=request_id,
+        )
+
     retrieval_watch = Stopwatch()
     scored = retrieve(question, top_k=top_k, metadata_filter=metadata_filter)
     retrieval_ms = retrieval_watch.ms()
@@ -174,43 +190,56 @@ def answer_question(
     top_score = scored[0][1]
     sources = [_to_source(doc, score) for doc, score in scored]
 
-    # Guard 1: nothing relevant enough.
-    if top_score < settings.min_score:
+    # Guard 1: domain gate by retrieval score. Threshold is separate from the
+    # retrieval relevance cut-off (see config: limits.domain_min_score).
+    domain_threshold = (
+        settings.domain_min_score
+        if settings.domain_min_score is not None
+        else settings.min_score
+    )
+    if is_out_of_domain(top_score, domain_threshold):
         answer = AskResponse(answer=DONT_KNOW, sources=sources, dont_know=True,
                              latency_ms=_elapsed_ms(start), request_id=request_id)
         _emit_trace(
             question=question, route=route, answer=DONT_KNOW, retrieval=hits,
             request_id=request_id, retrieval_ms=retrieval_ms,
-            don_t_know=True, guardrails=["min_score"],
+            don_t_know=True, guardrails=["domain_gate"],
+            meta={"domain_threshold": domain_threshold, "top_score": round(top_score, 4)},
         )
         return answer
 
-    context = _build_context(scored)
+    context, sanitized_lines = build_grounded_context(scored)
     user_prompt = build_answer_user_prompt(context, question)
 
-    from app.config import get_llm
+    from app.llm import invoke as invoke_llm
 
-    llm = get_llm()
     messages = [
         ("system", ANSWER_SYSTEM_PROMPT),
         ("human", user_prompt),
     ]
+    flags: list[str] = ["injection_sanitized"] if sanitized_lines else []
     llm_watch = Stopwatch()
     try:
-        resp = llm.invoke(messages)
+        result = invoke_llm(messages)
     except Exception as exc:
         _emit_trace(
             question=question, route=route, retrieval=hits, request_id=request_id,
             retrieval_ms=retrieval_ms,
-            status="error", error=f"LLM call failed: {exc}",
+            status="error", error=f"LLM call failed: {exc}", guardrails=flags,
         )
         raise RuntimeError(f"LLM call failed: {exc}") from exc
     llm_ms = llm_watch.ms()
+    resp = result.response
 
     answer = _normalize_answer(getattr(resp, "content", str(resp)))
 
     # Guard 2: model itself says it doesn't know.
     dont_know = _llm_says_dont_know(answer)
+
+    # Guard 3: an answer claiming to be grounded must carry at least one citation
+    # that exists in the corpus (§2.4).
+    answer, dont_know, flags = enforce_citation(answer, dont_know, flags)
+
     prompt_tokens, completion_tokens = usage_tokens(resp)
 
     _emit_trace(
@@ -218,7 +247,13 @@ def answer_question(
         citations=_citations_from_answer(answer), request_id=request_id,
         retrieval_ms=retrieval_ms, llm_ms=llm_ms,
         prompt_tokens=prompt_tokens, completion_tokens=completion_tokens,
-        don_t_know=dont_know,
+        don_t_know=dont_know, guardrails=flags,
+        meta={
+            "provider_used": result.provider,
+            "fallbacks_used": result.fallbacks_used,
+            "sanitized_lines": sanitized_lines,
+        },
+        model_provider=result.provider,
     )
     return AskResponse(
         answer=answer,
@@ -250,6 +285,8 @@ def _emit_trace(
     error: str | None = None,
     prompt_name: str = "answer",
     guardrails: list[str] | None = None,
+    meta: dict | None = None,
+    model_provider: str | None = None,
 ) -> None:
     """Build and emit one trace; never raises."""
     from app.tracing import build_event, emit
@@ -270,6 +307,8 @@ def _emit_trace(
         request_id=request_id,
         prompt_name=prompt_name,
         guardrails=guardrails,
+        meta=meta,
+        model_provider=model_provider,
     )
     emit(event)
 

@@ -93,7 +93,7 @@ def test_trace_masks_question_and_answer(tmp_path):
 
 def test_event_is_annotated_with_prompt_version_and_config_hash():
     event = _event()
-    assert event.prompt_version == "v1"
+    assert event.prompt_version == "v3"
     assert len(event.config_hash) == 64
     assert event.model is not None and event.model.provider
     assert event.latency_ms.total == 0
@@ -221,7 +221,7 @@ def test_answer_question_emits_full_trace(tmp_path, monkeypatch):
         content="R-01 [03_risks.md, Реестр открытых рисков]",
         usage_metadata={"input_tokens": 100, "output_tokens": 20},
     )
-    monkeypatch.setattr("app.config.get_llm", lambda: llm)
+    monkeypatch.setattr("app.config.get_llm", lambda provider=None: llm)
 
     resp = rag.answer_question("Какие риски?", request_id="rid-1")
 
@@ -244,7 +244,7 @@ def test_llm_failure_emits_error_trace(tmp_path, monkeypatch):
     monkeypatch.setattr(rag, "retrieve", lambda *a, **k: [(_dummy_doc(), 0.9)])
     llm = MagicMock()
     llm.invoke.side_effect = TimeoutError("provider timeout")
-    monkeypatch.setattr("app.config.get_llm", lambda: llm)
+    monkeypatch.setattr("app.config.get_llm", lambda provider=None: llm)
 
     with pytest.raises(RuntimeError):
         rag.answer_question("Какие риски?", request_id="rid-err")

@@ -22,103 +22,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from app.config import get_settings  # noqa: E402  (after sys.path tweak)
+from app.corpus import E5_PASSAGE_PREFIX, DocMeta, load_documents  # noqa: E402
 
+__all__ = ["DocMeta", "load_documents", "build_chunks", "build_index", "get_embeddings"]
 
-E5_PASSAGE_PREFIX = "passage: "
-
-
-@dataclass
-class DocMeta:
-    doc_id: str
-    date: str = ""
-    version: str = ""
-
-
-def _parse_front_meta(text: str) -> DocMeta:
-    """Extract doc_id, date, version from the '**key:** value' header lines."""
-    doc_id = ""
-    date = ""
-    version = ""
-    for line in text.splitlines()[:30]:
-        low = line.lower()
-        if "**doc_id:**" in low:
-            doc_id = line.split(":", 1)[1].strip().strip("*").strip()
-        elif "**дата:**" in low:
-            date = line.split(":", 1)[1].strip().strip("*").strip()
-        elif "**версия:**" in low:
-            version = line.split(":", 1)[1].strip().strip("*").strip()
-    return DocMeta(doc_id=doc_id, date=date, version=version)
-
-
-def _split_by_sections(text: str) -> list[tuple[str, str]]:
-    """Split markdown into (section_title, section_body) by '## ' headers.
-
-    Content before the first '## ' is a document "header" (title, metadata).
-    It is merged into the first real section so it does not become a standalone
-    chunk that semantically competes with content sections.
-    """
-    lines = text.splitlines()
-    sections: list[tuple[str, str]] = []
-    current_title = ""
-    current_body: list[str] = []
-    header_body: list[str] = []
-    doc_title = ""
-
-    def flush() -> None:
-        body = "\n".join(current_body).strip()
-        if body:
-            sections.append((current_title or "Общее", body))
-
-    for line in lines:
-        if line.startswith("## "):
-            flush()
-            current_title = line[3:].strip()
-            current_body = []
-        elif line.startswith("# "):
-            doc_title = line[2:].strip()
-        else:
-            if current_title:
-                current_body.append(line)
-            else:
-                header_body.append(line)
-    flush()
-
-    if not sections:
-        # No '## ' sections: single section with whole body.
-        whole = "\n".join(header_body).strip()
-        if whole:
-            sections.append((doc_title or "Общее", whole))
-        return sections
-
-    # Merge document header (title + metadata lines) and its title into the
-    # first section title so the section is discoverable by title keywords.
-    header_text = "\n".join(header_body).strip()
-    if header_text:
-        first_title, first_body = sections[0]
-        prefix_title = doc_title or first_title
-        merged_title = f"{prefix_title} — {first_title}" if first_title else prefix_title
-        sections[0] = (merged_title, header_text + "\n\n" + first_body)
-    return sections
-
-
-def load_documents(docs_path: Path) -> list[dict]:
-    """Load all .md docs, each split into sections with metadata."""
-    docs: list[dict] = []
-    for path in sorted(docs_path.glob("*.md")):
-        text = path.read_text(encoding="utf-8")
-        meta = _parse_front_meta(text)
-        doc_id = meta.doc_id or path.name
-        for section, body in _split_by_sections(text):
-            docs.append(
-                {
-                    "doc_id": doc_id,
-                    "section": section,
-                    "date": meta.date,
-                    "version": meta.version,
-                    "text": body,
-                }
-            )
-    return docs
+# Parsing lives in app/corpus.py so the runtime citation check and the index
+# build share one definition of section titles. Kept imported here for the
+# scripts' public surface.
 
 
 def build_chunks(sections: list[dict], chunk_size: int, chunk_overlap: int) -> tuple[list[str], list[dict]]:

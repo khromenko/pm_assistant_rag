@@ -289,6 +289,54 @@ def aggregate(rows: list[dict], latencies: list[int], judge_errors: int = 0) -> 
     }
 
 
+def recompute_citation_metrics(path: Path) -> dict:
+    """Recompute derived metrics from a saved run (answers unchanged).
+
+    Needed when the metric code itself is fixed: re-running the LLM would change
+    the answers too, and then the comparison is no longer about the same data.
+    """
+    from app.eval_metrics import check_citations
+    from scripts.ingest import load_documents
+
+    result = json.loads(path.read_text(encoding="utf-8"))
+    index = SectionIndex.from_documents(load_documents(get_settings().docs_path))
+
+    for row in result["rows"]:
+        if row.get("dont_know"):
+            row.update(
+                citations_total=0,
+                citations_existing=0,
+                citations_valid=False,
+                citations_supported=False,
+                invalid_citations=[],
+                unsupported_citations=[],
+            )
+            continue
+        check = check_citations(row.get("answer", ""), index)
+        row.update(
+            citations_total=check.total,
+            citations_existing=check.existing,
+            citations_valid=check.all_valid,
+            citations_supported=check.all_supported,
+            invalid_citations=check.invalid,
+            unsupported_citations=check.unsupported,
+        )
+
+    latencies = [row["latency_ms"] for row in result["rows"] if row.get("latency_ms")]
+    recomputed = aggregate(result["rows"], latencies, int(result.get("judge_errors") or 0))
+    for key in (
+        "config_hash", "prompt_versions", "provider", "model", "golden_sha256",
+        "git_sha", "ts", "retrieval_only", "judge_enabled",
+    ):
+        if key in result:
+            recomputed[key] = result[key]
+    recomputed["metrics_recomputed_at"] = datetime.now(timezone.utc).strftime(
+        "%Y-%m-%dT%H:%M:%SZ"
+    )
+    recomputed["rows"] = result["rows"]
+    return recomputed
+
+
 def print_report(result: dict) -> None:
     print("=" * 78)
     print("ОЦЕНКА КАЧЕСТВА — golden questions (этап 2)")
@@ -374,7 +422,23 @@ def main() -> None:
         "--baseline", default="", help="Baseline JSON; enables the regression gate.",
     )
     parser.add_argument("--limit", type=int, default=0, help="Evaluate only first N questions.")
+    parser.add_argument(
+        "--recompute-from", default="",
+        help="Recompute derived metrics of a saved run (no LLM calls); needs --json-out.",
+    )
     args = parser.parse_args()
+
+    if args.recompute_from:
+        if not args.json_out:
+            parser.error("--recompute-from требует --json-out (чтобы не перезаписать исходник)")
+        result = recompute_citation_metrics(Path(args.recompute_from))
+        print_report(result)
+        Path(args.json_out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.json_out).write_text(
+            json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        print(f"Пересчитанный результат записан в {args.json_out}")
+        return
 
     result = run(
         retrieval_only=args.retrieval_only,

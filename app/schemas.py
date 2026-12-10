@@ -16,7 +16,11 @@ class Source(BaseModel):
 
 
 class AskRequest(BaseModel):
-    question: str = Field(min_length=1, description="User question in Russian")
+    question: str = Field(
+        min_length=1,
+        max_length=2000,
+        description="User question in Russian (soft limit from config is 1000 chars)",
+    )
     top_k: int | None = Field(default=None, description="Override number of retrieved chunks")
     use_agent: bool = Field(
         default=False,

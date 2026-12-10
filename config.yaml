@@ -13,6 +13,13 @@ llm:
   provider: deepseek          # deepseek | openai | gigachat | ollama
   model: deepseek-chat
   temperature: 0.1
+  max_tokens: 700
+  timeout_s: 30
+  fallback_providers: ""       # через запятую: резервные провайдеры (§2.4)
+
+limits:
+  max_question_chars: 1000
+  domain_min_score: null       # null -> min_score; на этом корпусе порог не разделяет домен
 
 rag:
   embed_model: intfloat/multilingual-e5-small

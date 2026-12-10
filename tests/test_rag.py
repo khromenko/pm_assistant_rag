@@ -37,7 +37,9 @@ def _fake_scored(text="текст про риски R-01", score=0.8):
 
 def test_answer_returns_sources_and_llm_content():
     llm = MagicMock()
-    llm.invoke.return_value = MagicMock(content="R-01 владелец Дмитрий [03_risks.md, Реестр рисков]")
+    llm.invoke.return_value = MagicMock(
+        content="R-01 владелец Дмитрий [03_risks.md, Реестр открытых рисков]"
+    )
     with patch.object(rag, "retrieve", return_value=_fake_scored()), patch(
         "app.config.get_llm", return_value=llm
     ):
@@ -46,6 +48,20 @@ def test_answer_returns_sources_and_llm_content():
     assert "R-01" in resp.answer
     assert resp.sources and resp.sources[0].doc_id == "03_risks.md"
     assert resp.latency_ms >= 0
+
+
+def test_answer_without_valid_citation_is_replaced_by_refusal():
+    """Guardrail §2.4: an answer with no citation that exists in the corpus is refused."""
+    from app.guardrails import CONFIRMATION_FAILED
+
+    llm = MagicMock()
+    llm.invoke.return_value = MagicMock(content="Пилот запущен 17 ноября, всё хорошо.")
+    with patch.object(rag, "retrieve", return_value=_fake_scored()), patch(
+        "app.config.get_llm", return_value=llm
+    ):
+        resp = rag.answer_question("Когда запущен пилот?")
+    assert resp.dont_know is True
+    assert resp.answer == CONFIRMATION_FAILED
 
 
 def test_answer_dont_know_when_below_min_score():
