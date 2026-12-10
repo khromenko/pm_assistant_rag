@@ -10,12 +10,17 @@
 # пишется в каждый трейс как config_hash.
 
 llm:
-  provider: deepseek          # deepseek | openai | gigachat | ollama
+  # Используется ТОЛЬКО DeepSeek. OpenAI/GigaChat/Ollama в проекте не используются:
+  # провайдеры в фабрике остаются (совместимость с этапом 1), но замеров по ним нет
+  # и в отчёты они не попадают — пустая ячейка честнее выдуманного числа.
+  provider: deepseek          # deepseek | openai | gigachat | ollama (используется deepseek)
   model: deepseek-chat
   temperature: 0.1
   max_tokens: 700
   timeout_s: 30
-  fallback_providers: ""       # через запятую: резервные провайдеры (§2.4)
+  # Fallback-цепочка (§2.4) реализована и покрыта тестами, но НЕ включена:
+  # резервных провайдеров нет, пустая строка = только основной.
+  fallback_providers: ""
 
 limits:
   max_question_chars: 1000
