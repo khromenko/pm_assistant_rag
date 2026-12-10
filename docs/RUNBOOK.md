@@ -54,6 +54,31 @@ pytest -q && python scripts/evaluate.py --baseline data/eval/baseline.json
 Откат: промпт — вернуть предыдущую версию в `app/prompts/manifest.json` (файлы старых версий не удаляются);
 конфиг — вернуть `config.yaml` и перезапустить; индекс — переиндексация из текущего корпуса.
 
+## ClickHouse без Docker (когда `docker pull` недоступен)
+
+Сеть Docker Desktop может не пустить образы (`EOF` на `auth.docker.io`), при этом WSL сеть
+имеет. ClickHouse тогда поднимается нативным бинарником — так и проверялся паритет бэкендов:
+
+```bash
+mkdir -p ~/.local/clickhouse && cd ~/.local/clickhouse
+curl -s https://clickhouse.com/ | sh                      # кладёт ./clickhouse
+mkdir -p /tmp/ch_data /tmp/ch_logs
+./clickhouse server -- --path=/tmp/ch_data/ --http_port=8123 --tcp_port=9000 \
+  --listen_host=127.0.0.1 --logger.log=/tmp/ch_logs/server.log &
+curl -s http://localhost:8123/ping                        # ждём "Ok."
+
+cd <repo>
+HF_OFFLINE=true INDEX_BACKEND=clickhouse CLICKHOUSE_URL=http://localhost:8123 \
+  python scripts/ingest.py                                # 55 чанков в rag_chunks
+python scripts/index_parity.py --json-out data/index_parity.json
+python scripts/cost_report.py   # (не относится к CH, просто проверка, что API жив)
+```
+
+Ожидаемый результат паритета: `hit@4` совпадает с FAISS, `top-1` совпадает на 100% вопросов,
+расхождение score ≈ 0. Данные лежат в `/tmp/ch_data` — это временный стенд, не хранилище:
+после перезагрузки переиндексировать. Для постоянной работы — compose-профиль `observability`
+в `docker-compose.yml`.
+
 ## Что НЕ делать
 
 - Не подкручивать порог/промпт, чтобы «пройти гейт» без записи в CHANGELOG и прогона evals.
