@@ -269,6 +269,36 @@
 - Доменный порог оставлен на 0.30 и не подгонялся: цифры показывают, что он не работает как
   фильтр домена, и это записано, вместо того чтобы тихо подкрутить порог под тест.
 
+### P8. Фасад индекса: FAISS | ClickHouse (2026-12-10)
+
+**Изменено**
+- `app/embeddings.py`: единая фабрика эмбеддингов (была дублирована в `rag.py` и `ingest.py`).
+- `app/index/`: протокол `VectorIndex` (`is_ready` / `search` / `build`), `FaissIndex`
+  (локальные файлы, по умолчанию) и `ClickHouseIndex` (HTTP-интерфейс, `Array(Float32)` +
+  `cosineDistance`, без новых зависимостей), фабрика `get_index()` по `INDEX_BACKEND`.
+- `app/rag.py`, `scripts/ingest.py`: ходят только через фасад; `retrieve()` и `is_index_ready()`
+  больше не знают, где лежит индекс. Недоступный backend → `index_ready=false` в `/health`,
+  а не 500.
+- `scripts/index_parity.py`: сравнение бэкендов на 29 retrieval-вопросах (hit@k, совпадение top-1,
+  расхождение score) — чтобы вторая реализация проверялась по качеству, а не «поднялась и ладно».
+- `docker-compose.yml`: сервис `clickhouse` под профилем `observability` (дефолтный `up` от него
+  не зависит), `docker compose config -q` проходит.
+- `.env.example`: блок «Этап 2» (INDEX_BACKEND, CLICKHOUSE_*, TRACE_BACKEND, fallback, Langfuse).
+
+**Прогоны (факт)**
+- `pytest` → **124 passed** (+12 тестов индекса: фабрика, roundtrip FAISS на tmp-индексе, SQL и
+  парсинг ClickHouse, недоступный сервер, плумбинг `rag.retrieve`).
+- `evaluate.py --retrieval-only` после рефакторинга → hit@4 **97% (28/29)** — поведение FAISS
+  не изменилось (единственный мисс тот же q21).
+- `docker compose config -q` → OK.
+
+**Заблокировано (честно)**
+- Живой прогон ClickHouse не выполнен: `docker pull clickhouse/clickhouse-server:24.8-alpine`
+  падает с `EOF` на `auth.docker.io` — это сеть Docker Desktop, не WSL (из WSL
+  `curl https://auth.docker.io/token` → 200). Пока не поправлен прокси/сеть Docker Desktop,
+  адаптер проверен только тестами (SQL, парсинг, таймауты, ошибки), а parity-прогон — отдельный шаг.
+
+
 
 
 

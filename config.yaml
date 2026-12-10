@@ -34,7 +34,10 @@ paths:
   prompts_dir: app/prompts
 
 index:
-  backend: faiss              # faiss | clickhouse (второй — за флагом, §2.9)
+  backend: faiss              # faiss | clickhouse — обе реализации за фасадом (§2.9)
+  clickhouse_url: http://localhost:8123
+  clickhouse_database: default
+  clickhouse_table: rag_chunks
 
 traces:
   backend: jsonl              # jsonl | langfuse | both | null (§2.1)

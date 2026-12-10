@@ -36,6 +36,9 @@ YAML_FIELDS: dict[str, tuple[str, ...]] = {
     "docs_path": ("paths", "docs_path"),
     "prompts_dir": ("paths", "prompts_dir"),
     "index_backend": ("index", "backend"),
+    "clickhouse_url": ("index", "clickhouse_url"),
+    "clickhouse_database": ("index", "clickhouse_database"),
+    "clickhouse_table": ("index", "clickhouse_table"),
     "trace_backend": ("traces", "backend"),
     "trace_path": ("traces", "path"),
     "router_mode": ("agent", "router_mode"),
@@ -149,6 +152,9 @@ class Settings(BaseSettings):
 
     # --- Backends (этап 2): сменные реализации за фасадом (§2.1, §2.9) ---
     index_backend: str = Field(default="faiss")  # faiss | clickhouse
+    clickhouse_url: str = Field(default="http://localhost:8123")
+    clickhouse_database: str = Field(default="default")
+    clickhouse_table: str = Field(default="rag_chunks")
     trace_backend: str = Field(default="jsonl")  # jsonl | langfuse | both | null
     trace_path: Path = Field(default=Path("data/traces/traces.jsonl"))
 

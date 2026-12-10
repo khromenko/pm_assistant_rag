@@ -67,23 +67,8 @@ def build_chunks(sections: list[dict], chunk_size: int, chunk_overlap: int) -> t
     return texts, metadatas
 
 
-def get_embeddings():
-    """Local e5 embeddings (downloads model to HF cache on first run)."""
-    from app.config import apply_hf_env
-
-    apply_hf_env()
-    settings = get_settings()
-    from langchain_huggingface import HuggingFaceEmbeddings
-
-    return HuggingFaceEmbeddings(
-        model_name=settings.embed_model,
-        model_kwargs={"device": "cpu"},
-        encode_kwargs={"normalize_embeddings": True},
-    )
-
-
 def build_index(save: bool = True) -> int:
-    """Build and optionally persist the FAISS index. Returns chunk count."""
+    """Build and persist the index through the storage facade. Returns chunk count."""
     settings = get_settings()
     docs_path = settings.docs_path
     if not docs_path.exists():
@@ -94,21 +79,22 @@ def build_index(save: bool = True) -> int:
         raise RuntimeError(f"No markdown documents found in {docs_path}")
 
     texts, metadatas = build_chunks(sections, settings.chunk_size, settings.chunk_overlap)
-    embeddings = get_embeddings()
+    if not save:
+        return len(texts)
 
-    from langchain_community.vectorstores import FAISS
+    from app.index import get_index
 
-    store = FAISS.from_texts(texts, embeddings, metadatas=metadatas)
-    if save:
-        settings.index_path.mkdir(parents=True, exist_ok=True)
-        store.save_local(str(settings.index_path))
-    return len(texts)
+    return get_index().build(texts, metadatas)
 
 
 def main() -> None:
     count = build_index(save=True)
     settings = get_settings()
-    print(f"Indexed {count} chunks into {settings.index_path}")
+    if settings.index_backend.lower() == "clickhouse":
+        target = f"clickhouse {settings.clickhouse_url}/{settings.clickhouse_table}"
+    else:
+        target = str(settings.index_path)
+    print(f"Indexed {count} chunks into {target} (backend={settings.index_backend})")
 
 
 if __name__ == "__main__":

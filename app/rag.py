@@ -15,6 +15,7 @@ import time
 from functools import lru_cache
 
 from app.config import get_settings
+from app.embeddings import get_embeddings
 from app.guardrails import (
     QUESTION_TOO_LONG,
     build_context as build_grounded_context,
@@ -36,62 +37,32 @@ _CITATION_RE = re.compile(r"\[([^\[\],]+),\s*([^\]]+)\]")
 
 
 @lru_cache
-def get_embeddings():
-    """Cached embeddings object (shared by index loading and queries)."""
-    from app.config import apply_hf_env
+def get_vectorstore():  # pragma: no cover - thin alias, exercised via retrieve
+    """Legacy alias: the storage backend behind the vector-index facade."""
+    from app.index import get_index
 
-    apply_hf_env()
-    settings = get_settings()
-    from langchain_huggingface import HuggingFaceEmbeddings
-
-    return HuggingFaceEmbeddings(
-        model_name=settings.embed_model,
-        model_kwargs={"device": "cpu"},
-        encode_kwargs={"normalize_embeddings": True},
-    )
-
-
-@lru_cache
-def get_vectorstore():
-    """Load the persisted FAISS index (requires running ingest first)."""
-    settings = get_settings()
-    index_dir = settings.index_path
-    if not (index_dir / "index.faiss").exists():
-        raise FileNotFoundError(
-            f"FAISS index not found at {index_dir}. Run: uv run python scripts/ingest.py"
-        )
-    from langchain_community.vectorstores import FAISS
-
-    return FAISS.load_local(
-        str(index_dir),
-        get_embeddings(),
-        allow_dangerous_deserialization=True,
-    )
+    return get_index()
 
 
 def is_index_ready() -> bool:
-    settings = get_settings()
-    return (settings.index_path / "index.faiss").exists()
+    from app.index import get_index
+
+    try:
+        return get_index().is_ready()
+    except Exception:  # noqa: BLE001 - unreachable backend == not ready
+        return False
 
 
 def retrieve(question: str, top_k: int | None = None, metadata_filter: dict | None = None):
     """Return (doc, score) pairs sorted by relevance, scores in [0, 1].
 
-    e5 cosine similarity: we normalize embeddings, so FAISS L2 on unit vectors
-    maps to similarity = 1 - distance/2.
+    Backend-agnostic: FAISS or ClickHouse, selected by ``INDEX_BACKEND``.
     """
+    from app.index import get_index
+
     settings = get_settings()
     k = top_k or settings.top_k
-    store = get_vectorstore()
-    query = E5_QUERY_PREFIX + question
-
-    results = store.similarity_search_with_score(query, k=k, filter=metadata_filter)
-    scored = []
-    for doc, distance in results:
-        similarity = 1.0 - distance / 2.0
-        scored.append((doc, similarity))
-    scored.sort(key=lambda x: x[1], reverse=True)
-    return scored
+    return get_index().search(question, k=k, metadata_filter=metadata_filter)
 
 
 def _to_source(doc, score: float) -> Source:

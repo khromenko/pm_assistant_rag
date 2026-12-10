@@ -353,15 +353,18 @@ def print_report(result: dict) -> None:
         print(f"  {name:<28} {shown}")
 
     line("retrieval hit rate", result.get("retrieval_hit_rate"))
-    line("citation validity", result.get("citation_validity"))
-    line("citation accuracy (auto)", result.get("citation_accuracy_auto"))
-    line("groundedness (>=4)", result.get("groundedness"))
-    line("don't-know correctness", result.get("dont_know_correctness"))
-    line("answer relevance", result.get("answer_relevance"))
-    line("latency p50", result.get("latency_p50_ms"), "{} мс")
-    line("latency p95", result.get("latency_p95_ms"), "{} мс")
-    if result.get("judge_errors"):
-        print(f"  ВНИМАНИЕ: ошибок судьи: {result['judge_errors']}")
+    if result.get("retrieval_only"):
+        print("  (retrieval-only прогон: цитаты, судья и латентность не измеряются)")
+    else:
+        line("citation validity", result.get("citation_validity"))
+        line("citation accuracy (auto)", result.get("citation_accuracy_auto"))
+        line("groundedness (>=4)", result.get("groundedness"))
+        line("don't-know correctness", result.get("dont_know_correctness"))
+        line("answer relevance", result.get("answer_relevance"))
+        line("latency p50", result.get("latency_p50_ms"), "{} мс")
+        line("latency p95", result.get("latency_p95_ms"), "{} мс")
+        if result.get("judge_errors"):
+            print(f"  ВНИМАНИЕ: ошибок судьи: {result['judge_errors']}")
 
     categories = result.get("categories") or {}
     if categories:
