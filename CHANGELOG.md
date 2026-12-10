@@ -260,7 +260,7 @@
   groundedness 100%, don't-know 96.67%, relevance 100%, p50 1418 мс, p95 2970 мс (+7% к baseline).
 - **РЕГРЕСС-ГЕЙТ: OK** (`--baseline data/eval/baseline.json`).
 - Живой недельный статус после guardrails: 3165 знаков, 22 цитаты, без срабатываний.
-- `pytest -q` → 114 passed (13 новых тестов guardrails: инъекции, цитаты, лимиты, домен, fallback, PII).
+- `pytest -q` → 112 passed (P6: 95; добавлены тесты guardrails: инъекции, цитаты, лимиты, домен, fallback, PII).
 - DoD §3 п.7 закрыт; п.8 (таблица трёх провайдеров) по-прежнему упирается в ключи/ollama.
 
 **Оговорки**

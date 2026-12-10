@@ -111,6 +111,8 @@ def build_event(
     prompt_name: str = "answer",
     guardrails: list[str] | None = None,
     meta: dict[str, Any] | None = None,
+    model_provider: str | None = None,
+    model_name: str | None = None,
 ) -> TraceEvent:
     """Build a masked, settings-annotated trace event."""
     from app.config import get_settings
@@ -143,8 +145,8 @@ def build_event(
         prompt_version=prompt_version,
         config_hash=config_digest,
         model=ModelInfo(
-            provider=settings.llm_provider,
-            name=settings.llm_model,
+            provider=model_provider or settings.llm_provider,
+            name=model_name or settings.llm_model,
             temperature=settings.llm_temperature,
         ),
         answer=mask_text(answer),
