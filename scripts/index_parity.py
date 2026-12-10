@@ -76,7 +76,7 @@ def run(top_k: int = 4) -> dict:
         same_top1 = bool(ids_faiss) and bool(ids_ch) and ids_faiss[0] == ids_ch[0]
         top1_same += int(same_top1)
         if faiss_results and ch_results:
-            score_diffs.append(abs(faiss_results[0][1] - ch_results[0][1]))
+            score_diffs.append(abs(float(faiss_results[0][1]) - float(ch_results[0][1])))
 
         rows.append(
             {

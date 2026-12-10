@@ -130,6 +130,7 @@ def test_clickhouse_search_parses_rows(monkeypatch):
 
     def fake_post(url, params=None, data=None, timeout=None):
         captured["query"] = params["query"]
+        captured["embedding_param"] = params["param_embedding"]
         captured["body"] = data
         return SimpleNamespace(status_code=200, text=payload + "\n")
 
@@ -147,7 +148,8 @@ def test_clickhouse_search_parses_rows(monkeypatch):
     assert doc.metadata["doc_id"] == "03_risks.md"
     assert doc.page_content == "R-01"
     assert score == pytest.approx(0.88)
-    assert json.loads(captured["body"]) == [0.1, 0.2, 0.3]
+    assert json.loads(captured["embedding_param"]) == [0.1, 0.2, 0.3]
+    assert captured["body"] is None
 
 
 def test_clickhouse_http_error_raises_unavailable(monkeypatch):

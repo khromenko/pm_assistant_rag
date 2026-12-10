@@ -44,11 +44,15 @@ class ClickHouseIndex:
         self.timeout = timeout
 
     # --- low level ---------------------------------------------------------
-    def _execute(self, sql: str, body: str | None = None) -> str:
+    def _execute(
+        self, sql: str, body: str | None = None, params: dict | None = None
+    ) -> str:
+        query_params = {"database": self.database, "query": sql}
+        query_params.update(params or {})
         try:
             response = requests.post(
                 f"{self.url}/",
-                params={"database": self.database, "query": sql},
+                params=query_params,
                 data=body.encode("utf-8") if body is not None else None,
                 timeout=self.timeout,
             )
@@ -140,9 +144,13 @@ class ClickHouseIndex:
         from langchain_core.documents import Document
 
         vector = get_embeddings().embed_query(E5_QUERY_PREFIX + question)
+        # ClickHouse HTTP binds query parameters via `param_<name>` in the URL;
+        # the POST body is reserved for INSERT payloads.
         rows_text = self._execute(
             self.search_sql(k, metadata_filter),
-            body=json.dumps([round(float(value), 6) for value in vector]),
+            params={
+                "param_embedding": json.dumps([round(float(value), 6) for value in vector])
+            },
         )
         scored: list[tuple[Any, float]] = []
         for line in rows_text.splitlines():

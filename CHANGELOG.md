@@ -296,8 +296,20 @@
   не изменилось (единственный мисс тот же q21).
 - `docker compose config -q` → OK.
 
+**Живой прогон — выполнен (нативным бинарником)**
+- Docker Desktop на стенде не пулит образы (`docker pull` → `EOF` на auth.docker.io), поэтому
+  ClickHouse 26.12 поднят нативным бинарником в WSL (`~/.local/clickhouse`, данные в `/tmp`).
+- `INDEX_BACKEND=clickhouse python scripts/ingest.py` → 55 чанков в таблице `rag_chunks`.
+- `python scripts/index_parity.py` → **hit@4 96.5% FAISS = 96.5% ClickHouse, top-1 совпадает
+  100%, расхождение top1 score 0.0000** (`data/index_parity.json`).
+- API с `INDEX_BACKEND=clickhouse`: `index_ready=true`, ответ с цитатами получен.
+- По ходу найден и исправлен реальный баг адаптера: параметр `{embedding:Array(Float32)}`
+  передавался в теле POST, ClickHouse ждёт `param_embedding` в query-параметрах → 400.
+  Тест обновлён (`test_clickhouse_search_parses_rows` проверяет и query-параметр).
+- `pytest` → 133 passed.
+
 **Заблокировано (честно)**
-- Живой прогон ClickHouse не выполнен: `docker pull clickhouse/clickhouse-server:24.8-alpine`
+- Живой прогон ClickHouse через Docker не выполнен: `docker pull clickhouse/clickhouse-server:24.8-alpine`
   падает с `EOF` на `auth.docker.io` — это сеть Docker Desktop, не WSL (из WSL
   `curl https://auth.docker.io/token` → 200). Пока не поправлен прокси/сеть Docker Desktop,
   адаптер проверен только тестами (SQL, парсинг, таймауты, ошибки), а parity-прогон — отдельный шаг.

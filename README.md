@@ -314,9 +314,11 @@ p50 1629 мс, p95 2623 мс, p99 3697 мс** (`data/load/20261210T104037Z.json`
 - Трейсы: `jsonl` (по умолчанию) | `langfuse` | `both` (LANGFUSE_* в `.env`).
 - Индекс: `faiss` (по умолчанию) | `clickhouse`, один интерфейс `app/index`, сравнение —
   `python scripts/index_parity.py` (hit@k, совпадение top-1, расхождение score).
-  ClickHouse поднимается профилем `observability` в `docker-compose.yml`; на этом стенде
-  живой прогон заблокирован сетью Docker Desktop (pull → EOF на auth.docker.io), адаптер
-  проверен тестами. Дефолтный `docker compose up` от внешних сервисов не зависит.
+- Живая проверка ClickHouse: **hit@4 96.5% против 96.5% на FAISS, top-1 совпадает в 100%
+  вопросов, расхождение score 0.0000** (`data/index_parity.json`), API с
+  `INDEX_BACKEND=clickhouse` отвечает штатно. Проверено на нативном бинарнике ClickHouse
+  в WSL: Docker Desktop на этом стенде не пулит образы (`EOF` на auth.docker.io), поэтому
+  compose-профиль `observability` в `docker-compose.yml` оставлен готовым, но не запускался.
 
 ### 11.8 Документы эксплуатации
 
