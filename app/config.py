@@ -142,6 +142,11 @@ class Settings(BaseSettings):
     trace_backend: str = Field(default="jsonl")  # jsonl | langfuse | both | null
     trace_path: Path = Field(default=Path("data/traces/traces.jsonl"))
 
+    # Langfuse self-hosted (используется только при TRACE_BACKEND=langfuse|both)
+    langfuse_host: str = Field(default="http://localhost:3000")
+    langfuse_public_key: str = Field(default="")
+    langfuse_secret_key: str = Field(default="")
+
     # --- Config file (YAML defaults; env/.env has higher priority) ---
     config_file: Path = Field(default=Path("config.yaml"))
 

@@ -21,7 +21,7 @@ from app.prompts import (
     build_answer_user_prompt,
 )
 from app.schemas import AskResponse, Source
-
+from app.tracing import RetrievalHit, Stopwatch, new_request_id, usage_tokens
 
 E5_QUERY_PREFIX = "query: "
 
@@ -125,23 +125,65 @@ def _normalize_answer(answer: str) -> str:
     return answer.strip()
 
 
-def answer_question(question: str, top_k: int | None = None, metadata_filter: dict | None = None) -> AskResponse:
-    """Full RAG pipeline for a single question."""
+def _trace_hits(scored) -> list[RetrievalHit]:
+    """Retrieval hits for a trace: ids/scores only, never document text."""
+    return [
+        RetrievalHit(
+            doc_id=str(doc.metadata.get("doc_id", "")),
+            section=str(doc.metadata.get("section", "")),
+            score=round(float(score), 4),
+            chunk_id=str(doc.metadata.get("chunk_id", "")),
+        )
+        for doc, score in scored
+    ]
+
+
+def _citations_from_answer(answer: str) -> list[str]:
+    return [f"[{doc.strip()}, {section.strip()}]" for doc, section in _CITATION_RE.findall(answer)]
+
+
+def answer_question(
+    question: str,
+    top_k: int | None = None,
+    metadata_filter: dict | None = None,
+    request_id: str | None = None,
+    route: str = "search_docs",
+) -> AskResponse:
+    """Full RAG pipeline for a single question, leaving one trace per call."""
     settings = get_settings()
+    request_id = request_id or new_request_id()
     start = time.perf_counter()
 
+    retrieval_watch = Stopwatch()
     scored = retrieve(question, top_k=top_k, metadata_filter=metadata_filter)
+    retrieval_ms = retrieval_watch.ms()
+    hits = _trace_hits(scored)
+
     if not scored:
-        return AskResponse(answer=DONT_KNOW, sources=[], dont_know=True,
-                           latency_ms=int((time.perf_counter() - start) * 1000))
+        answer = AskResponse(
+            answer=DONT_KNOW, sources=[], dont_know=True,
+            latency_ms=_elapsed_ms(start), request_id=request_id,
+        )
+        _emit_trace(
+            question=question, route=route, answer=DONT_KNOW, retrieval=[], request_id=request_id,
+            retrieval_ms=retrieval_ms,
+            don_t_know=True, guardrails=["no_retrieval"],
+        )
+        return answer
 
     top_score = scored[0][1]
     sources = [_to_source(doc, score) for doc, score in scored]
 
     # Guard 1: nothing relevant enough.
     if top_score < settings.min_score:
-        return AskResponse(answer=DONT_KNOW, sources=sources, dont_know=True,
-                           latency_ms=int((time.perf_counter() - start) * 1000))
+        answer = AskResponse(answer=DONT_KNOW, sources=sources, dont_know=True,
+                             latency_ms=_elapsed_ms(start), request_id=request_id)
+        _emit_trace(
+            question=question, route=route, answer=DONT_KNOW, retrieval=hits,
+            request_id=request_id, retrieval_ms=retrieval_ms,
+            don_t_know=True, guardrails=["min_score"],
+        )
+        return answer
 
     context = _build_context(scored)
     user_prompt = build_answer_user_prompt(context, question)
@@ -153,21 +195,83 @@ def answer_question(question: str, top_k: int | None = None, metadata_filter: di
         ("system", ANSWER_SYSTEM_PROMPT),
         ("human", user_prompt),
     ]
+    llm_watch = Stopwatch()
     try:
         resp = llm.invoke(messages)
-    except Exception as exc:  # noqa: BLE001 - surface actionable error
+    except Exception as exc:
+        _emit_trace(
+            question=question, route=route, retrieval=hits, request_id=request_id,
+            retrieval_ms=retrieval_ms,
+            status="error", error=f"LLM call failed: {exc}",
+        )
         raise RuntimeError(f"LLM call failed: {exc}") from exc
+    llm_ms = llm_watch.ms()
 
     answer = _normalize_answer(getattr(resp, "content", str(resp)))
 
     # Guard 2: model itself says it doesn't know.
     dont_know = _llm_says_dont_know(answer)
+    prompt_tokens, completion_tokens = usage_tokens(resp)
+
+    _emit_trace(
+        question=question, route=route, answer=answer, retrieval=hits,
+        citations=_citations_from_answer(answer), request_id=request_id,
+        retrieval_ms=retrieval_ms, llm_ms=llm_ms,
+        prompt_tokens=prompt_tokens, completion_tokens=completion_tokens,
+        don_t_know=dont_know,
+    )
     return AskResponse(
         answer=answer,
         sources=sources,
         dont_know=dont_know,
-        latency_ms=int((time.perf_counter() - start) * 1000),
+        latency_ms=_elapsed_ms(start),
+        request_id=request_id,
     )
+
+
+def _elapsed_ms(start: float) -> int:
+    return int((time.perf_counter() - start) * 1000)
+
+
+def _emit_trace(
+    *,
+    question: str,
+    route: str,
+    retrieval: list[RetrievalHit],
+    request_id: str,
+    answer: str = "",
+    citations: list[str] | None = None,
+    retrieval_ms: int = 0,
+    llm_ms: int = 0,
+    prompt_tokens: int = 0,
+    completion_tokens: int = 0,
+    don_t_know: bool = False,
+    status: str = "ok",
+    error: str | None = None,
+    prompt_name: str = "answer",
+    guardrails: list[str] | None = None,
+) -> None:
+    """Build and emit one trace; never raises."""
+    from app.tracing import build_event, emit
+
+    event = build_event(
+        question=question,
+        route=route,
+        answer=answer,
+        retrieval=retrieval,
+        citations=citations,
+        don_t_know=don_t_know,
+        retrieval_ms=retrieval_ms,
+        llm_ms=llm_ms,
+        prompt_tokens=prompt_tokens,
+        completion_tokens=completion_tokens,
+        status=status,
+        error=error,
+        request_id=request_id,
+        prompt_name=prompt_name,
+        guardrails=guardrails,
+    )
+    emit(event)
 
 
 def format_answer_with_sources(resp: AskResponse) -> str:

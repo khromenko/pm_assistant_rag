@@ -22,12 +22,13 @@ def test_health():
 def test_ask_returns_answer(monkeypatch):
     from app.schemas import AskResponse, Source
 
-    def fake_answer(question, top_k=None, metadata_filter=None):
+    def fake_answer(question, top_k=None, metadata_filter=None, request_id=None):
         return AskResponse(
             answer="Ответ [03_risks.md, Реестр]",
             sources=[Source(doc_id="03_risks.md", section="Реестр", score=0.9)],
             dont_know=False,
             latency_ms=5,
+            request_id=request_id or "test-request",
         )
 
     monkeypatch.setattr("app.main.answer_question", fake_answer)
@@ -36,6 +37,7 @@ def test_ask_returns_answer(monkeypatch):
     body = r.json()
     assert body["dont_know"] is False
     assert body["sources"][0]["doc_id"] == "03_risks.md"
+    assert body["request_id"] == r.headers["X-Request-ID"]
 
 
 def test_ask_validation_empty_question():
@@ -47,7 +49,7 @@ def test_ask_agent_mode(monkeypatch):
     from app.agent import ToolResult
     from app.schemas import Source
 
-    def fake_route(question):
+    def fake_route(question, request_id=None):
         return ToolResult(
             tool="get_open_risks",
             data={"risks": []},
@@ -61,3 +63,4 @@ def test_ask_agent_mode(monkeypatch):
     body = r.json()
     assert body["tool"] == "get_open_risks"
     assert body["dont_know"] is False
+    assert body["request_id"] == r.headers["X-Request-ID"]

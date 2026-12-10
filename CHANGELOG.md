@@ -62,3 +62,43 @@
 - DoD §3 п.9 (промпты в `app/prompts/` + manifest, версия в трейсе) закрыт наполовину:
   файлы и манифест есть, запись версии в трейс — в P2.
 
+### P2. Трейсинг с фасадом и request_id (2026-12-10)
+
+**Изменено**
+- `app/tracing/`: `events.py` (схема `TraceEvent` из §2.1 + `build_event`), `backends.py`
+  (`JsonlTracer`, `LangfuseTracer`, `MultiTracer`, `NullTracer`), фасад `get_tracer`/`emit`
+  с выбором по `TRACE_BACKEND` = `jsonl` (по умолчанию) | `langfuse` | `both` | `null`.
+- `app/pii.py`: маскирование email / телефонов / токен-подобных строк **до** записи в трейс.
+- `app/rag.py`: трейс на каждый вызов `answer_question` — успех, отказ по `min_score`,
+  пустой retrieval, ошибка LLM (`status=error`); латентность по фазам (retrieval/llm/total),
+  токены из `usage_metadata`, цитаты, `prompt_version`, `config_hash`. Тексты документов
+  в трейс не попадают — только `doc_id`/`section`/`score`/`chunk_id`.
+- `app/agent.py`: трейсы для `get_open_risks`, `get_dependencies`, `generate_weekly_status`
+  (включая деградацию «меньше 3 документов» с guardrail-пометкой); в трейс пишется реальный
+  вопрос пользователя, а не синтетическая метка «открытые риски (project=…)».
+- `app/main.py`: `X-Request-ID` в успешных ответах и в заголовках 502/503, `request_id`
+  в теле `/ask` и `/weekly_status`; исправлен `latency_ms=0` в агентском режиме.
+- `tests/conftest.py`: тестовая изоляция — `TRACE_BACKEND=null`, сброс кэшей настроек/трейсера,
+  чтобы юнит-тесты не писали реальные трейсы.
+
+**Прогоны (факт)**
+- `pytest -q` → 51 passed (P0: 16 → P1: +16 → P2: +19: tracing 14, pii 5).
+- Живой uvicorn (`:8100`), DeepSeek:
+  - `/ask` тёплый: 2.09–2.24 с (retrieval 22–28 мс, llm 2.1–2.2 с), 846 prompt / 360–415 completion токенов;
+  - `/ask` в агентском режиме (риски, детерминированный парсинг): 4.6 мс;
+  - `/weekly_status`: 6.85 с, 3085 prompt / 1864 completion токенов;
+  - заголовок `X-Request-ID` совпадает с `request_id` в теле ответа;
+  - в `data/traces/traces.jsonl` 7 трейсов, `status=ok`, поля по схеме §2.1.
+- Холодный первый запрос: 12.2 с (retrieval 10.6 с — загрузка e5 + FAISS), тёплый — 2.2 с.
+  Зафиксировано для runbook/README (P10), это не регресс, а cold start.
+- `docs/traces_example.jsonl` — 2 реальных обезличенных трейса в git; рабочий `data/traces/`
+  в `.gitignore` (нагрузочные трейсы — десятки МБ, в репозиторий не идут).
+
+**Заметки**
+- `cost_rub` пока `null`: стоимость считается в P3 (`app/cost.py`).
+- Langfuse-адаптер проверен тестом с инъекцией фейкового клиента (включая «сервис недоступен
+  → warning, запрос не падает»); живой Langfuse — отдельным шагом после локального исполнения,
+  как договорились.
+- DoD §3 п.1 закрыт частично (нет `cost_rub`), п.2 (`request_id` клиенту) — закрыт.
+
+
