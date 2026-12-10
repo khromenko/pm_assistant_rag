@@ -1,0 +1,37 @@
+# Единая конфигурация качества и путей (этап 2, §2.6 ТЗ).
+#
+# Всё, что влияет на качество ответа, живёт здесь: модель, температура, top-k,
+# порог «не знаю», чанкинг, бэкенды индекса и трейсов. Переменные окружения
+# (.env) имеют приоритет над этим файлом, поэтому локальные секреты и
+# переопределения (например, LLM_PROVIDER=ollama) сюда не пишутся.
+#
+# Изменение этого файла (как и файлов app/prompts/*.md) = прогон evals против
+# baseline + запись в CHANGELOG.md. Хеш эффективной конфигурации и промптов
+# пишется в каждый трейс как config_hash.
+
+llm:
+  provider: deepseek          # deepseek | openai | gigachat | ollama
+  model: deepseek-chat
+  temperature: 0.1
+
+rag:
+  embed_model: intfloat/multilingual-e5-small
+  chunk_size: 700
+  chunk_overlap: 100
+  top_k: 4
+  min_score: 0.30             # ниже порога -> «нет данных в документах»
+
+paths:
+  index_path: ./faiss_index
+  docs_path: ./data/docs
+  prompts_dir: app/prompts
+
+index:
+  backend: faiss              # faiss | clickhouse (второй — за флагом, §2.9)
+
+traces:
+  backend: jsonl              # jsonl | langfuse | both | null (§2.1)
+  path: data/traces/traces.jsonl
+
+agent:
+  router_mode: deterministic  # deterministic | llm

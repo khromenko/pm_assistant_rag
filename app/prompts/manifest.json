@@ -1,0 +1,32 @@
+{
+  "prompts": [
+    {
+      "name": "answer",
+      "version": "v1",
+      "file": "answer_v1.md",
+      "date": "2026-12-10",
+      "change": "перенос промпта ответа этапа 1 в файл без изменения текста"
+    },
+    {
+      "name": "weekly_status",
+      "version": "v1",
+      "file": "weekly_status_v1.md",
+      "date": "2026-12-10",
+      "change": "перенос промпта недельного статуса этапа 1 в файл без изменения текста"
+    },
+    {
+      "name": "agent_router",
+      "version": "v1",
+      "file": "agent_router_v1.md",
+      "date": "2026-12-10",
+      "change": "перенос системного промпта агента этапа 1 в файл без изменения текста"
+    },
+    {
+      "name": "judge",
+      "version": "v1",
+      "file": "judge_v1.md",
+      "date": "2026-12-10",
+      "change": "новый промпт судьи: рубрика groundedness 1-5 и relevance yes/no (§2.2 ТЗ)"
+    }
+  ]
+}

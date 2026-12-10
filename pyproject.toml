@@ -20,6 +20,7 @@ dependencies = [
     "sentence-transformers>=3.3",
     "faiss-cpu>=1.9",
     "tiktoken>=0.8",
+    "pyyaml>=6.0",
     # Pinned to the exact transitive version so it can be sourced from the CPU
     # index (see [tool.uv.sources]); the project needs no GPU.
     "torch==2.15.0",
