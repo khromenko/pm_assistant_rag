@@ -176,11 +176,15 @@ def check_citations(answer: str, index: SectionIndex) -> CitationCheck:
 GATE_METRICS = (
     "retrieval_hit_rate",
     "citation_validity",
-    "citation_accuracy_auto",
     "groundedness",
     "dont_know_correctness",
     "answer_relevance",
 )
+# Метрика остаётся в отчёте, но не в гейте по умолчанию: на n=19 термовый
+# оверлап даёт разброс ±16 п.п. между прогонами одного и того же кода
+# (73.7% vs 89.5% при temperature 0), то есть шум больше допуска 2 п.п.
+# Включается явно: evaluate.py --strict-citation.
+STRICT_METRICS = ("citation_accuracy_auto",)
 DEFAULT_TOLERANCE_PP = 2.0
 LATENCY_TOLERANCE_PCT = 25.0
 
@@ -204,15 +208,23 @@ def compare_with_baseline(
     baseline: dict,
     tolerance_pp: float = DEFAULT_TOLERANCE_PP,
     latency_tolerance_pct: float = LATENCY_TOLERANCE_PCT,
+    check_latency: bool = False,
+    strict_citation: bool = False,
 ) -> list[GateProblem]:
     """Return gate problems; empty list means the run may pass.
 
     A metric missing from either side is a failure, not a skip: an eval that
     stops measuring something must not silently pass the gate.
+
+    Latency is gated only when ``check_latency=True``. На выборке 30 вопросов
+    p95 ≈ «второй максимум»: два прогона одного и того же кода дали 2773 и 4136 мс,
+    то есть шум выборки больше допуска 25%. Латентность контролируется нагрузочным
+    профилем (сотни запросов), а в evals она информативна.
     """
     problems: list[GateProblem] = []
+    metrics = GATE_METRICS + (STRICT_METRICS if strict_citation else ())
 
-    for metric in GATE_METRICS:
+    for metric in metrics:
         base = baseline.get(metric)
         cur = current.get(metric)
         if base is None or cur is None:
@@ -228,6 +240,9 @@ def compare_with_baseline(
                     f"drop > {tolerance_pp:g} п.п.",
                 )
             )
+
+    if not check_latency:
+        return problems
 
     base_p95 = baseline.get("latency_p95_ms")
     cur_p95 = current.get("latency_p95_ms")

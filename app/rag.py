@@ -85,15 +85,26 @@ def _build_context(scored) -> str:
     return context
 
 
+_DONT_KNOW_MARKERS = (
+    "нет ответа на этот вопрос",
+    "в документах нет",
+    "нет данных в документах",
+    "нет информации в документах",
+)
+# Сколько символов от начала считаются «ответом-отказом». Длинный содержательный
+# ответ может упоминать «нет данных» про отдельный пункт — это не отказ.
+_REFUSAL_WINDOW = 120
+
+
 def _llm_says_dont_know(answer: str) -> bool:
-    low = answer.lower()
-    markers = [
-        "нет ответа на этот вопрос",
-        "в документах нет",
-        "нет данных в документах",
-        "нет информации в документах",
-    ]
-    return any(m in low for m in markers)
+    """True only when the answer *is* a refusal, not a report mentioning a gap.
+
+    Регресс q16 показал: поиск маркера по всему тексту помечал хороший отчёт
+    «не знаю» из-за фразы «в документах нет ...» в середине. Отказом считаем
+    маркер в начале ответа.
+    """
+    head = answer[: _REFUSAL_WINDOW].lower()
+    return any(marker in head for marker in _DONT_KNOW_MARKERS)
 
 
 def _normalize_answer(answer: str) -> str:

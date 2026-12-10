@@ -426,6 +426,16 @@ def main() -> None:
     )
     parser.add_argument("--limit", type=int, default=0, help="Evaluate only first N questions.")
     parser.add_argument(
+        "--strict-citation", action="store_true",
+        help="Также гейтить citation accuracy (auto). Внимание: термовый оверлап "
+             "шумит ±16 п.п. на n=19 — включать только для сравнения с повторами.",
+    )
+    parser.add_argument(
+        "--latency-gate", action="store_true",
+        help="Also gate p95 latency. Off by default on 30 questions: sample noise "
+             "(2773 vs 4136 ms on identical code) exceeds the 25%% tolerance.",
+    )
+    parser.add_argument(
         "--recompute-from", default="",
         help="Recompute derived metrics of a saved run (no LLM calls); needs --json-out.",
     )
@@ -472,7 +482,11 @@ def main() -> None:
                 "с полным baseline (нет groundedness/relevance/citation-метрик)."
             )
             sys.exit(2)
-        problems = compare_with_baseline(result, baseline)
+        problems = compare_with_baseline(
+            result, baseline,
+            check_latency=args.latency_gate,
+            strict_citation=args.strict_citation,
+        )
         if problems:
             print()
             print("РЕГРЕСС-ГЕЙТ: ПРОВАЛ")
@@ -482,7 +496,8 @@ def main() -> None:
         print()
         print(
             "РЕГРЕСС-ГЕЙТ: OK "
-            f"(baseline {args.baseline}, допуск 2 п.п., p95 +25%)"
+            f"(baseline {args.baseline}, допуск 2 п.п."
+            + (", p95 +25%)" if args.latency_gate else "; латентность не гейтится — шум выборки 30)")
         )
 
 

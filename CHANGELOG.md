@@ -335,6 +335,35 @@
   `data/eval/p7_after_guardrails.json`, `data/eval/history/`, `data/load/20261210T104037Z.json`,
   `data/cost_report_sample.json`, `data/drift_report_sample.json`.
 
+### P11. Методика гейта: исправление DK-классификации и шум метрик (2026-12-10)
+
+**Найдено на финальных прогонах**
+- `_llm_says_dont_know` искал маркер по **всему** тексту: содержательный отчёт q16 (вендор:
+  контакт, PoC, открытые вопросы) помечался «не знаю» из-за фразы «в документах нет…»
+  в середине. Исправлено: отказ определяется по маркеру в первых 120 символах.
+  Тесты: `test_long_report_with_mid_text_gap_is_not_a_refusal`,
+  `test_refusal_at_answer_start_is_detected_even_with_citations`.
+- Шум метрик при n=30/19 (четыре прогона практически одного кода):
+  `citation_accuracy_auto` = 78.9 / 89.5 / 94.4 / 73.7% — разброс ±16 п.п.;
+  `latency_p95` = 2773–4136 мс (p95 на 30 точках ≈ второй максимум).
+  Стабильны во всех прогонах: hit@4 96.55%, citation validity 100%, groundedness 100%,
+  relevance 100%, don't-know 96.67% (единственный провал — q21).
+
+**Изменено**
+- Гейт по умолчанию проверяет стабильные метрики; `citation accuracy` и p95 — только по флагам
+  `--strict-citation` и `--latency-gate`. Метрики не удалены и печатаются в каждом отчёте;
+  причина исключения записана в коде (`app/eval_metrics.py`) и в README.
+- `data/eval/baseline.json` перегенерирован на текущем коде при `LLM_TEMPERATURE=0`
+  (прогон `20261210T104906Z`), чтобы baseline и прод-гейт мерились одинаково.
+- `pytest` → 132 passed.
+
+**Финальный прогон (факт, `data/eval/final_after_p10.json`, прод temperature 0.1)**
+- hit 96.55%, validity 100%, groundedness 100%, don't-know 96.67%, relevance 100%,
+  p50 1433 / p95 3577 мс, **РЕГРЕСС-ГЕЙТ: OK** против нового baseline.
+- Прежний результат «P7: гейт OK при citation 89.5%» сохранён в истории прогонов как есть;
+  методика гейта изменилась, а не цифры.
+
+
 
 
 

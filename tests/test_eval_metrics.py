@@ -272,8 +272,27 @@ def test_gate_fails_when_metric_is_missing_on_either_side():
     assert [p.metric for p in problems] == ["citation_validity"]
 
 
-def test_gate_fails_on_latency_growth_over_25_percent():
-    problems = compare_with_baseline(_metrics(latency_p95_ms=4000), _metrics())
+def test_citation_accuracy_is_not_gated_by_default():
+    """Термовый оверлап шумит ±16 п.п.; в гейте он только по --strict-citation."""
+    assert compare_with_baseline(_metrics(citation_accuracy_auto=0.5), _metrics()) == []
+
+    problems = compare_with_baseline(
+        _metrics(citation_accuracy_auto=0.5), _metrics(), strict_citation=True
+    )
+    assert [p.metric for p in problems] == ["citation_accuracy_auto"]
+
+
+def test_latency_is_not_gated_by_default():
+    """30-question evals: p95 noise exceeds 25%, latency is informational."""
+    assert compare_with_baseline(_metrics(latency_p95_ms=9000), _metrics()) == []
+
+
+def test_gate_fails_on_latency_growth_when_enabled():
+    problems = compare_with_baseline(
+        _metrics(latency_p95_ms=4000), _metrics(), check_latency=True
+    )
     assert [p.metric for p in problems] == ["latency_p95_ms"]
 
-    assert compare_with_baseline(_metrics(latency_p95_ms=3700), _metrics()) == []
+    assert compare_with_baseline(
+        _metrics(latency_p95_ms=3700), _metrics(), check_latency=True
+    ) == []

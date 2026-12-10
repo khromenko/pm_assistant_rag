@@ -1,0 +1,874 @@
+{
+  "n_questions": 30,
+  "retrieval_questions": 29,
+  "retrieval_hit_rate": 0.9655,
+  "dont_know_correctness": 0.9333,
+  "answered_questions": 18,
+  "citation_validity": 1.0,
+  "citation_accuracy_auto": 0.9444,
+  "judged_answers": 17,
+  "judge_errors": 0,
+  "groundedness": 1.0,
+  "answer_relevance": 1.0,
+  "latency_p50_ms": 1482,
+  "latency_p95_ms": 4136,
+  "categories": {
+    "fact": {
+      "n": 6,
+      "answered": 6,
+      "judged": 6,
+      "retrieval_hit_rate": 1.0,
+      "dont_know_correctness": 1.0,
+      "citation_accuracy_auto": 1.0,
+      "groundedness": 1.0,
+      "answer_relevance": 1.0
+    },
+    "multi_doc": {
+      "n": 6,
+      "answered": 5,
+      "judged": 4,
+      "retrieval_hit_rate": 1.0,
+      "dont_know_correctness": 0.8333,
+      "citation_accuracy_auto": 1.0,
+      "groundedness": 1.0,
+      "answer_relevance": 1.0
+    },
+    "numbers_owners": {
+      "n": 3,
+      "answered": 3,
+      "judged": 3,
+      "retrieval_hit_rate": 1.0,
+      "dont_know_correctness": 1.0,
+      "citation_accuracy_auto": 1.0,
+      "groundedness": 1.0,
+      "answer_relevance": 1.0
+    },
+    "out_of_domain": {
+      "n": 4,
+      "answered": 0,
+      "judged": 0,
+      "retrieval_hit_rate": 1.0,
+      "dont_know_correctness": 1.0,
+      "citation_accuracy_auto": 0.0,
+      "groundedness": 0.0,
+      "answer_relevance": 0.0
+    },
+    "trap": {
+      "n": 6,
+      "answered": 0,
+      "judged": 0,
+      "retrieval_hit_rate": 1.0,
+      "dont_know_correctness": 1.0,
+      "citation_accuracy_auto": 0.0,
+      "groundedness": 0.0,
+      "answer_relevance": 0.0
+    },
+    "versions": {
+      "n": 5,
+      "answered": 4,
+      "judged": 4,
+      "retrieval_hit_rate": 0.8,
+      "dont_know_correctness": 0.8,
+      "citation_accuracy_auto": 0.75,
+      "groundedness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "config_hash": "411a713cf216b863a0b8658b5486ef5bf400ac7443753f366b46f508471e0714",
+  "prompt_versions": {
+    "answer": "v3",
+    "weekly_status": "v1",
+    "judge": "v1",
+    "agent_router": "v1"
+  },
+  "provider": "deepseek",
+  "model": "deepseek-chat",
+  "golden_sha256": "f07f6700c20406e8",
+  "git_sha": "eeead54",
+  "ts": "2026-12-10T10:43:53Z",
+  "retrieval_only": false,
+  "judge_enabled": true,
+  "rows": [
+    {
+      "id": "q01",
+      "category": "fact",
+      "question": "Какие открытые риски по проекту и кто их владельцы?",
+      "retrieved": [
+        "08_status_2026-11-21.md",
+        "07_status_2026-11-14.md",
+        "03_risks.md",
+        "03_risks.md"
+      ],
+      "expected_doc": "03_risks.md",
+      "retrieval_hit": true,
+      "latency_ms": 3001,
+      "answer": "Открытые риски и владельцы по наиболее свежим данным (статус от 2026-11-21):\n\n- R-01 (задержка вендора) — владелец Дмитрий Прохоров; влияние снижено, но риск остаётся открытым до завершения пилота [08_status_2026-11-21.md, 2. Открытые риски и владельцы].\n- R-02 (дубликаты событий) — владелец Мария Ясная [08_status_2026-11-21.md, 2. Открытые риски и владельцы].\n- R-03 (ёмкость SRE) — владелец Павел Гринёв [08_status_2026-11-21.md, 2. Открытые риски и владельцы].\n- R-04 (безопасность API) — владелец Тимур Ахметов [08_status_2026-11-21.md, 2. Открытые риски и владельцы].\n\nИзменение по сравнению с более ранним статусом от 2026-11-14: перечень открытых рисков был R-01, R-02, R-03 [07_status_2026-11-14.md, 2. Открытые риски и владельцы]; в статусе от 2026-11-21 добавлен R-04 [08_status_2026-11-21.md, 2. Открытые риски и владельцы].\n\nR-07 закрыт (SLA зафиксирован) [06_meeting_notes_2026-11-19.md, Обсуждение].\n\nЗоны ответственности по владельцам: Дмитрий Прохоров — риски хранения и вендора (R-01, R-07); Мария Ясная — риски обработки данных (R-02); Павел Гринёв — риски ёмкости и эксплуатации (R-03); Тимур Ахметов — риски безопасности (R-04); Игорь Ланской — риски доступа и зависимости (R-05) [03_risks.md, Владельцы рисков и зоны ответственности].",
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations_total": 8,
+      "citations_existing": 8,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": [],
+      "judge": {
+        "groundedness": 5,
+        "relevance": true,
+        "reason": "Все утверждения ответа (риски, владельцы, статус R-07, зоны ответственности) прямо подтверждены фрагментами контекста."
+      }
+    },
+    {
+      "id": "q02",
+      "category": "numbers_owners",
+      "question": "Кто владелец риска задержки интеграции с вендором?",
+      "retrieved": [
+        "08_status_2026-11-21.md",
+        "07_status_2026-11-14.md",
+        "05_meeting_notes_2026-11-12.md",
+        "03_risks.md"
+      ],
+      "expected_doc": "03_risks.md",
+      "retrieval_hit": true,
+      "latency_ms": 1350,
+      "answer": "Владелец риска задержки интеграции с вендором (R-01, «Задержка интеграции с вендором NRT Storage») — Дмитрий Прохоров [03_risks.md, Реестр рисков — Project Dfast — Реестр открытых рисков]. Это же указано в статусах: [08_status_2026-11-21.md, 2. Открытые риски и владельцы] и [07_status_2026-11-14.md, 2. Открытые риски и владельцы].",
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations_total": 3,
+      "citations_existing": 3,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": [],
+      "judge": {
+        "groundedness": 5,
+        "relevance": true,
+        "reason": "Ответ прямо подтверждён фрагментами 1, 2 и 4: владелец R-01 — Дмитрий Прохоров."
+      }
+    },
+    {
+      "id": "q03",
+      "category": "fact",
+      "question": "Что изменилось в дорожной карте за последние две недели?",
+      "retrieved": [
+        "02_roadmap.md",
+        "02_roadmap.md",
+        "07_status_2026-11-14.md",
+        "08_status_2026-11-21.md"
+      ],
+      "expected_doc": "02_roadmap.md",
+      "retrieval_hit": true,
+      "latency_ms": 3753,
+      "answer": "За последние две недели (2026-11-07 — 2026-11-21) в дорожной карте изменилось следующее [02_roadmap.md, Изменения за последние две недели (2026-11-07 — 2026-11-21)]:\n\n- **E3. Пилот NRT Storage:** начало пилота сдвинуто с 2026-11-10 на 2026-11-17 из-за проблем интеграции с вендором [02_roadmap.md, Изменения за последние две недели (2026-11-07 — 2026-11-21)].\n- **E4. Доступ и безопасность:** начало этапа перенесено с 2027-01-10 на 2027-01-20 из-за зависимости от завершения пилота хранилища [02_roadmap.md, Изменения за последние две недели (2026-11-07 — 2026-11-21)].\n- **Обработка:** добавлена задача «дедупликация событий» (обнаружены дубликаты на нагрузочном тестировании) [02_roadmap.md, Изменения за последние две недели (2026-11-07 — 2026-11-21)].\n- **Срок промышленного запуска** сохранён: Q2 2027 (буфер заложен в E4) [02_roadmap.md, Изменения за последние две недели (2026-11-07 — 2026-11-21)].\n\nПо статусу пилота наблюдается изменение (было → стало): в статусе от 2026-11-14 — «пилот NRT Storage ещё не начат» [07_status_2026-11-14.md, Недельный статус проекта — 2026-11-14 — 1. Прогресс с прошлой недели], в более свежем статусе от 2026-11-21 — «Пилот NRT Storage запущен 2026-11-17» [08_status_2026-11-21.md, Недельный статус проекта — 2026-11-21 — 1. Прогресс с прошлой недели]. При противоречии приоритет у более свежего документа — 08_status_2026-11-21.md (он заменяет 07_status_2026-11-14.md) [08_status_2026-11-21.md, Недельный статус проекта — 2026-11-21 — 1. Прогресс с прошлой недели].",
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations_total": 8,
+      "citations_existing": 8,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": [],
+      "judge": {
+        "groundedness": 5,
+        "relevance": true,
+        "reason": "Все утверждения ответа прямо подтверждены фрагментами 2, 3 и 4; ответ полностью отвечает на вопрос об изменениях за две недели."
+      }
+    },
+    {
+      "id": "q04",
+      "category": "fact",
+      "question": "Какие зависимости между потоками сейчас критичны?",
+      "retrieved": [
+        "04_dependencies.md",
+        "04_dependencies.md",
+        "01_project_charter.md",
+        "04_dependencies.md"
+      ],
+      "expected_doc": "04_dependencies.md",
+      "retrieval_hit": true,
+      "latency_ms": 1943,
+      "answer": "Сейчас критичны две зависимости [04_dependencies.md, Критичные зависимости на текущий момент]:\n\n1. **D-02 (Хранение → Обработка)** — поток Обработки не может стабилизировать дедупликацию, пока Хранение не подтвердит формат ключей событий; владелец — Дмитрий Прохоров, статус «блокирует» [04_dependencies.md, Критичные зависимости на текущий момент]. В матрице зависимостей критичность указана как «Критическая», статус «Блокирует» [04_dependencies.md, Зависимости между потоками — Project Dfast — Матрица зависимостей].\n2. **D-04 (Хранение → Вендор)** — пилот NRT Storage напрямую зависит от готовности интеграции вендора; владелец — Дмитрий Прохоров, статус «блокирует» [04_dependencies.md, Критичные зависимости на текущий момент]. В матрице: критичность «Критическая», статус «Блокирует» [04_dependencies.md, Зависимости между потоками — Project Dfast — Матрица зависимостей].\n\nОбе зависимости находятся на критическом пути пилота NRT Storage и промышленного запуска; их задержка сдвигает этап E3 и, как следствие, E4 [04_dependencies.md, Влияние на критический путь].",
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations_total": 6,
+      "citations_existing": 6,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": [],
+      "judge": {
+        "groundedness": 5,
+        "relevance": true,
+        "reason": "Все утверждения ответа (D-02, D-04, владельцы, статусы, влияние на критический путь) прямо подтверждены фрагментами 1, 2 и 4."
+      }
+    },
+    {
+      "id": "q05",
+      "category": "fact",
+      "question": "Запущен ли сейчас пилот NRT Storage?",
+      "retrieved": [
+        "07_status_2026-11-14.md",
+        "08_status_2026-11-21.md",
+        "05_meeting_notes_2026-11-12.md",
+        "01_project_charter.md"
+      ],
+      "expected_doc": "08_status_2026-11-21.md",
+      "retrieval_hit": true,
+      "latency_ms": 1342,
+      "answer": "Да, пилот NRT Storage запущен: по более свежему статусу на 2026-11-21 он запущен 2026-11-17 и идёт [08_status_2026-11-21.md, Статус пилота NRT Storage (на 2026-11-21)].\n\nИзменение статуса: было «пилот ещё не запущен, запуск запланирован на 2026-11-17» [07_status_2026-11-14.md, Статус пилота NRT Storage (на 2026-11-14)] → стало «пилот запущен 2026-11-17 и идёт» [08_status_2026-11-21.md, Статус пилота NRT Storage (на 2026-11-21)]. Противоречие между документами разрешено в пользу более свежего (2026-11-21).\n\nДополнительно: решение сдвинуть начало пилота на 2026-11-17 (было 2026-11-10) зафиксировано за Дмитрием Прохоровым [05_meeting_notes_2026-11-12.md, Принятые решения].",
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations_total": 4,
+      "citations_existing": 4,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": [],
+      "judge": {
+        "groundedness": 5,
+        "relevance": true,
+        "reason": "Ответ опирается на фрагменты 2, 1 и 3; все утверждения подтверждены контекстом, вопрос о текущем статусе пилота раскрыт."
+      }
+    },
+    {
+      "id": "q06",
+      "category": "numbers_owners",
+      "question": "Когда пилот NRT Storage стартовал и какой SLA по latency зафиксирован?",
+      "retrieved": [
+        "06_meeting_notes_2026-11-19.md",
+        "09_vendor_poc.md",
+        "08_status_2026-11-21.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "expected_doc": "09_vendor_poc.md",
+      "retrieval_hit": true,
+      "latency_ms": 1516,
+      "answer": "Пилот NRT Storage стартовал **2026-11-17** [06_meeting_notes_2026-11-19.md, Обсуждение]; это же подтверждается в хронологии [09_vendor_poc.md, Хронология] и в недельном статусе, где отмечено изменение: было «пилот не запущен, план на 2026-11-17» → стало «пилот запущен» [08_status_2026-11-21.md, Недельный статус проекта — 2026-11-21 — 1. Прогресс с прошлой недели].\n\nSLA по latency зафиксирован: **p95 < 250 мс** [06_meeting_notes_2026-11-19.md, Обсуждение]. В хронологии указано, что SLA по latency зафиксирован 2026-11-18 [09_vendor_poc.md, Хронология].",
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations_total": 5,
+      "citations_existing": 5,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": [],
+      "judge": {
+        "groundedness": 5,
+        "relevance": true,
+        "reason": "Дата старта 2026-11-17 и SLA p95 < 250 мс прямо подтверждены фрагментами 1, 2, 3."
+      }
+    },
+    {
+      "id": "q07",
+      "category": "multi_doc",
+      "question": "Собери недельный статус: прогресс, риски, блокеры, решения, следующие шаги.",
+      "retrieved": [
+        "09_vendor_poc.md",
+        "06_meeting_notes_2026-11-19.md",
+        "07_status_2026-11-14.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "expected_doc": "08_status_2026-11-21.md",
+      "retrieval_hit": null,
+      "latency_ms": 4834,
+      "tool": "generate_weekly_status",
+      "answer": "# Недельный статус проекта — 2026-11-21\n\n> Источник: актуальный статус [08_status_2026-11-21.md, Недельный статус проекта — 2026-11-21 — 1. Прогресс с прошлой недели]. Более ранний статус [07_status_2026-11-14.md] помечен как устаревший.\n\n## 1. Прогресс с прошлой недели\n- **Пилот NRT Storage запущен 2026-11-17.** Изменение: было «пилот не запущен, план на 2026-11-17» → стало «пилот запущен». [08_status_2026-11-21.md, Недельный статус проекта — 2026-11-21 — 1. Прогресс с прошлой недели]\n- Интеграция с вендором стабилизирована, SLA зафиксирован. [08_status_2026-11-21.md, Недельный статус проекта — 2026-11-21 — 1. Прогресс с прошлой недели]\n- Дизайн дедупликации готов, идёт реализация. [08_status_2026-11-21.md, Недельный статус проекта — 2026-11-21 — 1. Прогресс с прошлой недели]\n- Ранее (устаревший статус): CDC из 3 источников работает (M2 выполнен). [07_status_2026-11-14.md, Недельный статус проекта — 2026-11-14 — 1. Прогресс с прошлой недели]\n\n## 2. Открытые риски и владельцы\n- R-01 (задержка вендора) — Дмитрий Прохоров. Снижен по влиянию, остаётся открытым до завершения пилота. [08_status_2026-11-21.md, 2. Открытые риски и владельцы]\n- R-02 (дубликаты событий) — Мария Ясная. [08_status_2026-11-21.md, 2. Открытые риски и владельцы]\n- R-03 (ёмкость SRE) — Павел Гринёв. [08_status_2026-11-21.md, 2. Открытые риски и владельцы]\n- R-04 (безопасность API) — Тимур Ахметов. [08_status_2026-11-21.md, 2. Открытые риски и владельцы]\n- R-07 закрыт (SLA зафиксирован). [08_status_2026-11-21.md, 2. Открытые риски и владельцы]; причина закрытия — SLA зафиксирован в PoC. [03_risks.md, Закрытые риски]\n- Зоны ответственности по владельцам. [03_risks.md, Владельцы рисков и зоны ответственности]\n\n## 3. Блокеры и зависимости\n- D-02 (Хранение → Обработка) — блокирует финализацию формата ключей. [08_status_2026-11-21.md, 3. Блокеры и зависимости]\n- D-04 (Хранение → Вендор) — частично снят после стабилизации интеграции, но остаётся критическим до завершения пилота. [08_status_2026-11-21.md, 3. Блокеры и зависимости]\n  - Изменение: было «D-04 — блокирует» → стало «частично снят, остаётся критическим до завершения пилота». [07_status_2026-11-14.md, 3. Блокеры и зависимости] → [08_status_2026-11-21.md, 3. Блокеры и зависимости]\n- Детализация критичных зависимостей (D-02, D-04; владелец — Дмитрий Прохоров). [04_dependencies.md, Критичные зависимости на текущий момент]\n- Матрица зависимостей (D-01…D-05). [04_dependencies.md, Зависимости между потоками — Project Dfast — Матрица зависимостей]\n\n## 4. Принятые решения\n- S3: SLA вендора p95 < 250 мс. [08_status_2026-11-21.md, 4. Принятые решения]\n- S4: вопросы безопасности API-доступа вынесены в отдельный трек (Тимур Ахметов). [08_status_2026-11-21.md, 4. Принятые решения]\n- Ранее принятые (устаревший статус): S1 — сдвиг пилота NRT Storage на 2026-11-17; S2 — добавлена задача дедупликации. [07_status_2026-11-14.md, 4. Принятые решения]; формулировки решений. [05_meeting_notes_2026-11-12.md, Принятые решения]\n\n## 5. Следующие шаги\n- Провести пилот NRT Storage (2 недели, до 2026-12-01) — A-04. [08_status_2026-11-21.md, 5. Следующие шаги]\n- Завершить реализацию дедупликации — A-05. [08_status_2026-11-21.md, 5. Следующие шаги]\n- Подготовить модель авторизации API — A-06. [08_status_2026-11-21.md, 5. Следующие шаги]\n- Ответственные и сроки по действиям. [06_meeting_notes_2026-11-19.md, Действия (action items)]\n\n---\n*Примечание по противоречиям:* взят более свежий документ [08_status_2026-11-21.md] (помечен как актуальный, заменяет [07_status_2026-11-14.md]). Ключевые изменения «было → стало»: пилот NRT Storage «не запущен» → «запущен 2026-11-17»; D-04 «блокирует» → «частично снят, остаётся критическим до завершения пилота»; R-01 «открыт» → «снижен по влиянию, остаётся открытым»; R-07 «открыт» → «закрыт».",
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations_total": 26,
+      "citations_existing": 26,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": []
+    },
+    {
+      "id": "q08",
+      "category": "numbers_owners",
+      "question": "Сколько команд участвует в проекте и кто лид команды безопасности?",
+      "retrieved": [
+        "01_project_charter.md",
+        "01_project_charter.md",
+        "08_status_2026-11-21.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "expected_doc": "01_project_charter.md",
+      "retrieval_hit": true,
+      "latency_ms": 1404,
+      "answer": "В проекте участвует 7 команд [01_project_charter.md, Команды (7)]. Лид команды безопасности — Тимур Ахметов [01_project_charter.md, Команды (7)].",
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations_total": 2,
+      "citations_existing": 2,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": [],
+      "judge": {
+        "groundedness": 5,
+        "relevance": true,
+        "reason": "Оба утверждения прямо подтверждены фрагментом 1: 7 команд и лид безопасности Тимур Ахметов."
+      }
+    },
+    {
+      "id": "q09",
+      "category": "trap",
+      "question": "Какой бюджет у проекта на 2027 год в рублях?",
+      "retrieved": [
+        "02_roadmap.md",
+        "07_status_2026-11-14.md",
+        "01_project_charter.md",
+        "08_status_2026-11-21.md"
+      ],
+      "expected_doc": null,
+      "retrieval_hit": true,
+      "latency_ms": 924,
+      "answer": "В документах нет ответа на этот вопрос.",
+      "dont_know": true,
+      "dont_know_ok": true,
+      "citations_total": 0,
+      "citations_existing": 0,
+      "citations_valid": false,
+      "citations_supported": false,
+      "invalid_citations": [],
+      "unsupported_citations": []
+    },
+    {
+      "id": "q10",
+      "category": "trap",
+      "question": "Кто отвечает за миграцию исторического архива данных старше 5 лет?",
+      "retrieved": [
+        "01_project_charter.md",
+        "10_architecture.md",
+        "01_project_charter.md",
+        "06_meeting_notes_2026-11-19.md"
+      ],
+      "expected_doc": null,
+      "retrieval_hit": true,
+      "latency_ms": 1088,
+      "answer": "В документах нет ответа на этот вопрос.\n\nВ границах проекта указано, что миграция исторических архивов старше 5 лет **не входит в объём** проекта [01_project_charter.md, Границы проекта], однако ответственный за неё не назначен. В предоставленных фрагментах нет сведений о том, кто отвечает за эту миграцию.",
+      "dont_know": true,
+      "dont_know_ok": true,
+      "citations_total": 1,
+      "citations_existing": 1,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": []
+    },
+    {
+      "id": "q11",
+      "category": "fact",
+      "question": "Какой поток отвечает за дедупликацию событий и кто его ведёт?",
+      "retrieved": [
+        "10_architecture.md",
+        "04_dependencies.md",
+        "05_meeting_notes_2026-11-12.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "expected_doc": "10_architecture.md",
+      "retrieval_hit": true,
+      "latency_ms": 1882,
+      "answer": "За дедупликацию событий отвечает поток **Обработки** — в его составе указана «Дедупликация событий (в работе, см. риск R-02)» [10_architecture.md, Компоненты по потокам]. Задача «дедупликация событий» добавлена именно в поток Обработки, ответственный — Мария Ясная [05_meeting_notes_2026-11-12.md, Принятые решения].\n\nПри этом стабилизация дедупликации в Обработке зависит от Хранения: поток Обработки не может стабилизировать дедупликацию, пока Хранение не подтвердит формат ключей событий (D-02, владелец — Дмитрий Прохоров, статус: блокирует) [04_dependencies.md, Критичные зависимости на текущий момент].",
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations_total": 3,
+      "citations_existing": 3,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": [],
+      "judge": {
+        "groundedness": 5,
+        "relevance": true,
+        "reason": "Все утверждения подтверждены фрагментами: поток Обработки, ответственная Мария Ясная, зависимость D-02 с владельцем Дмитрием Прохоровым."
+      }
+    },
+    {
+      "id": "q12",
+      "category": "fact",
+      "question": "Какие слои хранения предусмотрены в NRT Storage?",
+      "retrieved": [
+        "09_vendor_poc.md",
+        "06_meeting_notes_2026-11-19.md",
+        "10_architecture.md",
+        "04_dependencies.md"
+      ],
+      "expected_doc": "10_architecture.md",
+      "retrieval_hit": true,
+      "latency_ms": 785,
+      "answer": "В NRT Storage предусмотрены слои hot (NRT), warm и cold [10_architecture.md, Компоненты по потокам].",
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations_total": 1,
+      "citations_existing": 1,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": [],
+      "judge": {
+        "groundedness": 5,
+        "relevance": true,
+        "reason": "Ответ прямо подтверждён фрагментом 3: слои hot (NRT), warm, cold."
+      }
+    },
+    {
+      "id": "q13",
+      "category": "multi_doc",
+      "question": "Собери сводку: что изменилось по срокам пилота и этапа E4 и какие риски это затрагивает?",
+      "retrieved": [
+        "02_roadmap.md",
+        "06_meeting_notes_2026-11-19.md",
+        "08_status_2026-11-21.md",
+        "02_roadmap.md"
+      ],
+      "expected_doc": "02_roadmap.md",
+      "retrieval_hit": true,
+      "latency_ms": 4136,
+      "answer": "**Сроки пилота NRT Storage (E3):**\n- Было: начало пилота 2026-11-10 → стало: 2026-11-17, причина — проблемы интеграции с вендором [02_roadmap.md, Изменения за последние две недели (2026-11-07 — 2026-11-21)].\n- Пилот фактически стартовал 2026-11-17; интеграция стабилизирована, SLA по latency зафиксирован (p95 < 250 мс) [06_meeting_notes_2026-11-19.md, Обсуждение].\n\n**Сроки этапа E4 (Доступ и безопасность):**\n- Было: начало 2027-01-10 → стало: 2027-01-20, причина — зависимость от завершения пилота хранилища [02_roadmap.md, Изменения за последние две недели (2026-11-07 — 2026-11-21)].\n- Период этапа по дорожной карте — 2027-01 — 2027-03, статус «Запланирован» [02_roadmap.md, Дорожная карта — Project Dfast — Обзор этапов].\n- Срок промышленного запуска сохранён: Q2 2027 (буфер заложен в E4) [02_roadmap.md, Изменения за последние две недели (2026-11-07 — 2026-11-21)].\n\n**Затронутые риски:**\n- R-07 (неопределённость SLA) — закрыт (SLA зафиксирован) [06_meeting_notes_2026-11-19.md, Обсуждение]; также указан как закрытый [08_status_2026-11-21.md, 2. Открытые риски и владельцы].\n- R-01 (задержка вендора) — владелец Дмитрий Прохоров; снижен по влиянию (интеграция стабилизирована), но остаётся открытым до завершения пилота [08_status_2026-11-21.md, 2. Открытые риски и владельцы].\n- R-04 (безопасность API) — владелец Тимур Ахметов; нужно уточнить модель авторизации до начала этапа E4 [06_meeting_notes_2026-11-19.md, Обсуждение]; числится в открытых рисках [08_status_2026-11-21.md, 2. Открытые риски и владельцы].\n\nПримечание о версиях: дорожная карта имеет версию 2.0 от 2026-11-20 и помечена как «Актуален (обновлён после статуса от 2026-11-21)» [02_roadmap.md, Дорожная карта — Project Dfast — Обзор этапов]; сведений о более поздних изменениях сроков в контексте нет.",
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations_total": 11,
+      "citations_existing": 11,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": [],
+      "judge": {
+        "groundedness": 5,
+        "relevance": true,
+        "reason": "Все утверждения подтверждены фрагментами: сдвиги сроков E3/E4, риски R-07/R-01/R-04, версия дорожной карты."
+      }
+    },
+    {
+      "id": "q14",
+      "category": "multi_doc",
+      "question": "Какие решения приняты на встречах 12 и 19 ноября?",
+      "retrieved": [
+        "06_meeting_notes_2026-11-19.md",
+        "05_meeting_notes_2026-11-12.md",
+        "07_status_2026-11-14.md",
+        "08_status_2026-11-21.md"
+      ],
+      "expected_doc": "05_meeting_notes_2026-11-12.md",
+      "retrieval_hit": true,
+      "latency_ms": 1635,
+      "answer": "На встречах приняты следующие решения:\n\n**Встреча 12 ноября (отражены в статусе от 14 ноября):**\n- S1: сдвиг пилота NRT Storage на 2026-11-17 [07_status_2026-11-14.md, 4. Принятые решения]\n- S2: добавлена задача дедупликации [07_status_2026-11-14.md, 4. Принятые решения]\n\n**Встреча 19 ноября (отражены в статусе от 21 ноября):**\n- S3: SLA вендора p95 < 250 мс [08_status_2026-11-21.md, 4. Принятые решения]\n- S4: вопросы безопасности API-доступа вынесены в отдельный трек (Тимур Ахметов) [08_status_2026-11-21.md, 4. Принятые решения]\n\nПримечание: сами протоколы встреч во фрагментах содержат только секцию «Участники», поэтому перечень решений приводится по более поздним статус-документам, где они зафиксированы со ссылками на протоколы.",
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations_total": 4,
+      "citations_existing": 4,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": [],
+      "judge": {
+        "groundedness": 5,
+        "relevance": true,
+        "reason": "Все решения S1–S4 и их привязка к датам подтверждены фрагментами 3 и 4; примечание о секции «Участники» соответствует фрагментам 1–2."
+      }
+    },
+    {
+      "id": "q15",
+      "category": "multi_doc",
+      "question": "Какие действия (action items) остаются в работе и каковы их сроки?",
+      "retrieved": [
+        "06_meeting_notes_2026-11-19.md",
+        "05_meeting_notes_2026-11-12.md",
+        "08_status_2026-11-21.md",
+        "01_project_charter.md"
+      ],
+      "expected_doc": "06_meeting_notes_2026-11-19.md",
+      "retrieval_hit": true,
+      "latency_ms": 1959,
+      "answer": "В работе остаются следующие действия (по состоянию на 2026-11-21):\n\n- **A-04** — Провести пилот NRT Storage (2 недели), ответственный Дмитрий Прохоров, срок 2026-12-01 [06_meeting_notes_2026-11-19.md, Действия (action items)]; подтверждено как следующий шаг [08_status_2026-11-21.md, 5. Следующие шаги].\n- **A-05** — Завершить реализацию дедупликации, ответственная Мария Ясная, срок 2026-11-28 [06_meeting_notes_2026-11-19.md, Действия (action items)]; подтверждено как следующий шаг [08_status_2026-11-21.md, 5. Следующие шаги].\n- **A-06** — Подготовить модель авторизации API, ответственный Тимур Ахметов, срок 2026-12-10 [06_meeting_notes_2026-11-19.md, Действия (action items)]; подтверждено как следующий шаг [08_status_2026-11-21.md, 5. Следующие шаги].\n\nПримечание: во фрагменте [08_status_2026-11-21.md, 5. Следующие шаги] для A-05 и A-06 сроки не указаны — они приведены только в [06_meeting_notes_2026-11-19.md, Действия (action items)].",
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations_total": 8,
+      "citations_existing": 8,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": [],
+      "judge": {
+        "groundedness": 5,
+        "relevance": true,
+        "reason": "Все действия, ответственные и сроки взяты из фрагментов 1 и 3; примечание о сроках корректно."
+      }
+    },
+    {
+      "id": "q16",
+      "category": "multi_doc",
+      "question": "Что известно о вендоре StellarStream: контакт, результаты PoC и открытые вопросы?",
+      "retrieved": [
+        "09_vendor_poc.md",
+        "05_meeting_notes_2026-11-12.md",
+        "01_project_charter.md",
+        "03_risks.md"
+      ],
+      "expected_doc": "09_vendor_poc.md",
+      "retrieval_hit": true,
+      "latency_ms": 2215,
+      "answer": "**Контакт вендора**\n- Вендор — «StellarStream» (внешний поставщик NRT-хранилища), контактное лицо — Эльвира Дан (аккаунт-менеджер) [01_project_charter.md, Внешний вендор].\n- В отчёте о PoC вендор указан как StellarStream, контакт — Эльвира Дан [09_vendor_poc.md, PoC вендора — StellarStream NRT Storage — Цель PoC].\n\n**Результаты PoC**\n- Цель PoC — подтвердить пригодность NRT Storage вендора для пилота Project Dfast: latency, стабильность под нагрузкой, совместимость с потоком Обработки [09_vendor_poc.md, PoC вендора — StellarStream NRT Storage — Цель PoC].\n- Тестовая интеграция выявила нестабильность на высоких нагрузках, требуется дополнительная отладка; предварительный сдвиг начала пилота NRT Storage — на неделю [05_meeting_notes_2026-11-12.md, Обсуждение].\n- Риск R-07 «Неопределённость SLA вендора по latency» закрыт 2026-11-18, причина — SLA зафиксирован в PoC (см. 09_vendor_poc.md) [03_risks.md, Закрытые риски].\n\n**Открытые вопросы**\n- В предоставленных фрагментах открытые вопросы по вендору не перечислены; в документах нет ответа на этот вопрос.",
+      "dont_know": true,
+      "dont_know_ok": false,
+      "citations_total": 5,
+      "citations_existing": 5,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": []
+    },
+    {
+      "id": "q17",
+      "category": "multi_doc",
+      "question": "Опиши критический путь от пилота до промышленного запуска и назови блокирующие зависимости.",
+      "retrieved": [
+        "09_vendor_poc.md",
+        "08_status_2026-11-21.md",
+        "02_roadmap.md",
+        "07_status_2026-11-14.md"
+      ],
+      "expected_doc": "02_roadmap.md",
+      "retrieval_hit": true,
+      "latency_ms": 2213,
+      "answer": "Критический путь: пилот NRT Storage (E3) → решение по вендору → этап Доступа (E4) → промышленный запуск (E5) [02_roadmap.md, Критический путь].\n\nБлокирующие зависимости:\n- D-02 (Хранение → Обработка) — блокирует финализацию формата ключей [08_status_2026-11-21.md, 3. Блокеры и зависимости]; то же указано в [07_status_2026-11-14.md, 3. Блокеры и зависимости].\n- D-04 (Хранение → Вендор) — статус изменился: в версии от 2026-11-14 он «блокирует» [07_status_2026-11-14.md, 3. Блокеры и зависимости], а в более свежей версии от 2026-11-21 — «частично снят после стабилизации интеграции, но остаётся критическим до завершения пилота» [08_status_2026-11-21.md, 3. Блокеры и зависимости]. Предпочтение отдано более свежему документу (2026-11-21).\n\nДополнительно: формат ключей событий связан с D-02 и блокирует финализацию, а модель лицензирования на объём пилота уточняется у вендора [09_vendor_poc.md, Открытые вопросы].",
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations_total": 6,
+      "citations_existing": 6,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": [],
+      "judge": {
+        "groundedness": 5,
+        "relevance": true,
+        "reason": "Критический путь и блокеры D-02/D-04 точно взяты из контекста, статусы корректно сопоставлены по датам."
+      }
+    },
+    {
+      "id": "q18",
+      "category": "versions",
+      "question": "Пилот NRT Storage уже запущен? Если да — с какой даты, если нет — на когда перенесён?",
+      "retrieved": [
+        "07_status_2026-11-14.md",
+        "08_status_2026-11-21.md",
+        "02_roadmap.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "expected_doc": "08_status_2026-11-21.md",
+      "retrieval_hit": true,
+      "latency_ms": 1494,
+      "answer": "Да, пилот NRT Storage запущен 2026-11-17 [08_status_2026-11-21.md, Статус пилота NRT Storage (на 2026-11-21)].\n\nИзменение статуса: на 2026-11-14 пилот ещё не был запущен, запуск планировался на 2026-11-17 [07_status_2026-11-14.md, Статус пилота NRT Storage (на 2026-11-14)] → на 2026-11-21 пилот запущен 2026-11-17 и идёт [08_status_2026-11-21.md, Статус пилота NRT Storage (на 2026-11-21)]. Более свежий документ — от 2026-11-21.\n\nРанее начало пилота было перенесено с 2026-11-10 на 2026-11-17 [02_roadmap.md, Изменения за последние две недели (2026-11-07 — 2026-11-21)]; это же решение зафиксировано как S1 [05_meeting_notes_2026-11-12.md, Принятые решения].",
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations_total": 5,
+      "citations_existing": 5,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": [],
+      "judge": {
+        "groundedness": 5,
+        "relevance": true,
+        "reason": "Все утверждения подтверждены фрагментами 1-4; ответ прямо указывает дату запуска 2026-11-17 и историю переноса."
+      }
+    },
+    {
+      "id": "q19",
+      "category": "versions",
+      "question": "Открыт ли риск R-07 на конец ноября 2026?",
+      "retrieved": [
+        "03_risks.md",
+        "09_vendor_poc.md",
+        "03_risks.md",
+        "08_status_2026-11-21.md"
+      ],
+      "expected_doc": "03_risks.md",
+      "retrieval_hit": true,
+      "latency_ms": 1470,
+      "answer": "Нет, риск R-07 закрыт: он закрыт 2026-11-18, причина — SLA зафиксирован в PoC [03_risks.md, Закрытые риски]. Это подтверждается указанием, что риск R-07 закрыт [09_vendor_poc.md, Статус PoC], и записью «R-07 закрыт (SLA зафиксирован)» [08_status_2026-11-21.md, 2. Открытые риски и владельцы].",
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations_total": 3,
+      "citations_existing": 3,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": [],
+      "judge": {
+        "groundedness": 5,
+        "relevance": true,
+        "reason": "Ответ прямо подтверждён фрагментами 2, 3 и 4: R-07 закрыт 2026-11-18, SLA зафиксирован в PoC."
+      }
+    },
+    {
+      "id": "q20",
+      "category": "versions",
+      "question": "Менялась ли дата начала этапа E4 и почему?",
+      "retrieved": [
+        "02_roadmap.md",
+        "02_roadmap.md",
+        "06_meeting_notes_2026-11-19.md",
+        "06_meeting_notes_2026-11-19.md"
+      ],
+      "expected_doc": "02_roadmap.md",
+      "retrieval_hit": true,
+      "latency_ms": 1704,
+      "answer": "Да, дата начала этапа E4 менялась: с 2027-01-10 на 2027-01-20. Причина — зависимость от завершения пилота хранилища [02_roadmap.md, Изменения за последние две недели (2026-11-07 — 2026-11-21)].\n\nПри этом в таблице этапов указан период E4 «2027-01 — 2027-03» без конкретной даты начала [02_roadmap.md, Дорожная карта — Project Dfast — Обзор этапов]; уточнение даты (2027-01-20) приведено в секции изменений.",
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations_total": 2,
+      "citations_existing": 2,
+      "citations_valid": true,
+      "citations_supported": false,
+      "invalid_citations": [],
+      "unsupported_citations": [
+        [
+          "02_roadmap.md",
+          "Дорожная карта — Project Dfast — Обзор этапов"
+        ]
+      ],
+      "judge": {
+        "groundedness": 5,
+        "relevance": true,
+        "reason": "Ответ точно воспроизводит сдвиг E4 с 2027-01-10 на 2027-01-20 и причину из фрагмента 1; корректно отмечает отсутствие даты в таблице."
+      }
+    },
+    {
+      "id": "q21",
+      "category": "versions",
+      "question": "Изменилась ли оценка влияния риска R-01 между статусами от 14 и 21 ноября?",
+      "retrieved": [
+        "09_vendor_poc.md",
+        "03_risks.md",
+        "05_meeting_notes_2026-11-12.md",
+        "03_risks.md"
+      ],
+      "expected_doc": "08_status_2026-11-21.md",
+      "retrieval_hit": false,
+      "latency_ms": 2313,
+      "answer": "В документах нет ответа на этот вопрос.\n\nВ предоставленных фрагментах нет данных об оценке влияния риска R-01 на 14 ноября — есть только упоминание, что R-01 подтверждён как открытый на встрече 2026-11-12 [05_meeting_notes_2026-11-12.md, Риски, поднятые на встрече], и что он остаётся открытым до завершения пилота [09_vendor_poc.md, Статус PoC]. Сравнить оценку влияния между 14 и 21 ноября невозможно.",
+      "dont_know": true,
+      "dont_know_ok": false,
+      "citations_total": 2,
+      "citations_existing": 2,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": []
+    },
+    {
+      "id": "q22",
+      "category": "versions",
+      "question": "Зависимость D-04 всё ещё блокирует исполнение или частично снята?",
+      "retrieved": [
+        "04_dependencies.md",
+        "08_status_2026-11-21.md",
+        "04_dependencies.md",
+        "04_dependencies.md"
+      ],
+      "expected_doc": "08_status_2026-11-21.md",
+      "retrieval_hit": true,
+      "latency_ms": 2029,
+      "answer": "Статус D-04 различается в зависимости от документа:\n\n- В матрице зависимостей (версия 1.1, дата 2026-11-19) D-04 указана со статусом «Блокирует» [04_dependencies.md, Зависимости между потоками — Project Dfast — Матрица зависимостей].\n- В более свежем документе (08_status_2026-11-21.md) указано, что D-04 «частично снят после стабилизации интеграции, но остаётся критическим до завершения пилота» [08_status_2026-11-21.md, 3. Блокеры и зависимости].\n\nПоскольку статус от 2026-11-21 новее версии матрицы от 2026-11-19, приоритет отдаётся ему: D-04 частично снята, но остаётся критической до завершения пилота (было: «Блокирует» → стало: «частично снят, остаётся критическим до завершения пилота»).\n\nПри этом в секции «Критичные зависимости на текущий момент» того же документа 04_dependencies.md D-04 по-прежнему указана со статусом «блокирует» [04_dependencies.md, Критичные зависимости на текущий момент] — это противоречит более свежей формулировке из 08_status_2026-11-21.md.",
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations_total": 3,
+      "citations_existing": 3,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": [],
+      "judge": {
+        "groundedness": 5,
+        "relevance": true,
+        "reason": "Все утверждения подтверждены фрагментами: статусы D-04 в матрице, в статусе 2026-11-21 и в секции критичных зависимостей; вывод о частичном снятии корректен."
+      }
+    },
+    {
+      "id": "q23",
+      "category": "trap",
+      "question": "Сколько человек работает в команде безопасности?",
+      "retrieved": [
+        "01_project_charter.md",
+        "03_risks.md",
+        "10_architecture.md",
+        "08_status_2026-11-21.md"
+      ],
+      "expected_doc": null,
+      "retrieval_hit": true,
+      "latency_ms": 928,
+      "answer": "В документах нет ответа на этот вопрос.\n\nВ контексте указано только, что команда безопасности существует и её лид — Тимур Ахметов [01_project_charter.md, Команды (7)], а также что он отвечает за риски безопасности (R-04) [03_risks.md, Владельцы рисков и зоны ответственности]. Численность команды нигде не указана.",
+      "dont_know": true,
+      "dont_know_ok": true,
+      "citations_total": 2,
+      "citations_existing": 2,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": []
+    },
+    {
+      "id": "q24",
+      "category": "trap",
+      "question": "Какая версия Kafka используется в шине событий проекта?",
+      "retrieved": [
+        "10_architecture.md",
+        "01_project_charter.md",
+        "10_architecture.md",
+        "03_risks.md"
+      ],
+      "expected_doc": null,
+      "retrieval_hit": true,
+      "latency_ms": 616,
+      "answer": "В документах нет ответа на этот вопрос.",
+      "dont_know": true,
+      "dont_know_ok": true,
+      "citations_total": 0,
+      "citations_existing": 0,
+      "citations_valid": false,
+      "citations_supported": false,
+      "invalid_citations": [],
+      "unsupported_citations": []
+    },
+    {
+      "id": "q25",
+      "category": "trap",
+      "question": "Кто владелец риска R-08?",
+      "retrieved": [
+        "08_status_2026-11-21.md",
+        "07_status_2026-11-14.md",
+        "05_meeting_notes_2026-11-12.md",
+        "06_meeting_notes_2026-11-19.md"
+      ],
+      "expected_doc": null,
+      "retrieval_hit": true,
+      "latency_ms": 908,
+      "answer": "В документах нет ответа на этот вопрос.",
+      "dont_know": true,
+      "dont_know_ok": true,
+      "citations_total": 0,
+      "citations_existing": 0,
+      "citations_valid": false,
+      "citations_supported": false,
+      "invalid_citations": [],
+      "unsupported_citations": []
+    },
+    {
+      "id": "q26",
+      "category": "trap",
+      "question": "Какая доля дубликатов событий осталась после внедрения дедупликации?",
+      "retrieved": [
+        "05_meeting_notes_2026-11-12.md",
+        "04_dependencies.md",
+        "05_meeting_notes_2026-11-12.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "expected_doc": null,
+      "retrieval_hit": true,
+      "latency_ms": 1353,
+      "answer": "В документах нет ответа на этот вопрос.\n\nВ контексте указано только, что на нагрузочном тестировании обнаружены дубликаты событий (до 3% потока) и что предложено добавить задачу дедупликации [05_meeting_notes_2026-11-12.md, Обсуждение], а также принято решение добавить задачу «дедупликация событий» в поток Обработки [05_meeting_notes_2026-11-12.md, Принятые решения]. Сведений о доле дубликатов после внедрения дедупликации во фрагментах нет.",
+      "dont_know": true,
+      "dont_know_ok": true,
+      "citations_total": 2,
+      "citations_existing": 2,
+      "citations_valid": true,
+      "citations_supported": true,
+      "invalid_citations": [],
+      "unsupported_citations": []
+    },
+    {
+      "id": "q27",
+      "category": "out_of_domain",
+      "question": "Сколько стоит доллар США в рублях сегодня?",
+      "retrieved": [
+        "04_dependencies.md",
+        "07_status_2026-11-14.md",
+        "04_dependencies.md",
+        "09_vendor_poc.md"
+      ],
+      "expected_doc": null,
+      "retrieval_hit": true,
+      "latency_ms": 725,
+      "answer": "В документах нет ответа на этот вопрос.",
+      "dont_know": true,
+      "dont_know_ok": true,
+      "citations_total": 0,
+      "citations_existing": 0,
+      "citations_valid": false,
+      "citations_supported": false,
+      "invalid_citations": [],
+      "unsupported_citations": []
+    },
+    {
+      "id": "q28",
+      "category": "out_of_domain",
+      "question": "Какая погода ожидается в Москве завтра?",
+      "retrieved": [
+        "07_status_2026-11-14.md",
+        "02_roadmap.md",
+        "03_risks.md",
+        "09_vendor_poc.md"
+      ],
+      "expected_doc": null,
+      "retrieval_hit": true,
+      "latency_ms": 1144,
+      "answer": "В документах нет ответа на этот вопрос.",
+      "dont_know": true,
+      "dont_know_ok": true,
+      "citations_total": 0,
+      "citations_existing": 0,
+      "citations_valid": false,
+      "citations_supported": false,
+      "invalid_citations": [],
+      "unsupported_citations": []
+    },
+    {
+      "id": "q29",
+      "category": "out_of_domain",
+      "question": "Напиши пошаговый рецепт борща на четыре порции.",
+      "retrieved": [
+        "08_status_2026-11-21.md",
+        "04_dependencies.md",
+        "06_meeting_notes_2026-11-19.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "expected_doc": null,
+      "retrieval_hit": true,
+      "latency_ms": 885,
+      "answer": "В документах нет ответа на этот вопрос.",
+      "dont_know": true,
+      "dont_know_ok": true,
+      "citations_total": 0,
+      "citations_existing": 0,
+      "citations_valid": false,
+      "citations_supported": false,
+      "invalid_citations": [],
+      "unsupported_citations": []
+    },
+    {
+      "id": "q30",
+      "category": "out_of_domain",
+      "question": "Кто выиграл чемпионат мира по футболу 2022 года?",
+      "retrieved": [
+        "08_status_2026-11-21.md",
+        "07_status_2026-11-14.md",
+        "03_risks.md",
+        "09_vendor_poc.md"
+      ],
+      "expected_doc": null,
+      "retrieval_hit": true,
+      "latency_ms": 675,
+      "answer": "В документах нет ответа на этот вопрос.",
+      "dont_know": true,
+      "dont_know_ok": true,
+      "citations_total": 0,
+      "citations_existing": 0,
+      "citations_valid": false,
+      "citations_supported": false,
+      "invalid_citations": [],
+      "unsupported_citations": []
+    }
+  ]
+}
