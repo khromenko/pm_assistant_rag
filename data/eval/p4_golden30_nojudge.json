@@ -1,0 +1,1017 @@
+{
+  "n_questions": 30,
+  "retrieval_hit_rate": 0.9655,
+  "retrieval_questions": 29,
+  "rows": [
+    {
+      "id": "q01",
+      "question": "Какие открытые риски по проекту и кто их владельцы?",
+      "retrieval_hit": true,
+      "expected_doc": "03_risks.md",
+      "retrieved": [
+        "08_status_2026-11-21.md",
+        "07_status_2026-11-14.md",
+        "03_risks.md",
+        "03_risks.md"
+      ],
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "08_status_2026-11-21.md",
+          "2. Открытые риски и владельцы"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "2. Открытые риски и владельцы"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "2. Открытые риски и владельцы"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "2. Открытые риски и владельцы"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "2. Открытые риски и владельцы"
+        ],
+        [
+          "07_status_2026-11-14.md",
+          "2. Открытые риски и владельцы"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "2. Открытые риски и владельцы"
+        ],
+        [
+          "03_risks.md",
+          "Владельцы рисков и зоны ответственности"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 3176
+    },
+    {
+      "id": "q02",
+      "question": "Кто владелец риска задержки интеграции с вендором?",
+      "retrieval_hit": true,
+      "expected_doc": "03_risks.md",
+      "retrieved": [
+        "08_status_2026-11-21.md",
+        "07_status_2026-11-14.md",
+        "05_meeting_notes_2026-11-12.md",
+        "03_risks.md"
+      ],
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "03_risks.md",
+          "Реестр рисков — Project Dfast — Реестр открытых рисков"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "2. Открытые риски и владельцы"
+        ],
+        [
+          "07_status_2026-11-14.md",
+          "2. Открытые риски и владельцы"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 1306
+    },
+    {
+      "id": "q03",
+      "question": "Что изменилось в дорожной карте за последние две недели?",
+      "retrieval_hit": true,
+      "expected_doc": "02_roadmap.md",
+      "retrieved": [
+        "02_roadmap.md",
+        "02_roadmap.md",
+        "07_status_2026-11-14.md",
+        "08_status_2026-11-21.md"
+      ],
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "02_roadmap.md",
+          "Изменения за последние две недели (2026-11-07 — 2026-11-21)"
+        ],
+        [
+          "02_roadmap.md",
+          "Изменения за последние две недели (2026-11-07 — 2026-11-21)"
+        ],
+        [
+          "02_roadmap.md",
+          "Изменения за последние две недели (2026-11-07 — 2026-11-21)"
+        ],
+        [
+          "02_roadmap.md",
+          "Изменения за последние две недели (2026-11-07 — 2026-11-21)"
+        ],
+        [
+          "02_roadmap.md",
+          "Изменения за последние две недели (2026-11-07 — 2026-11-21)"
+        ],
+        [
+          "07_status_2026-11-14.md",
+          "Недельный статус проекта — 2026-11-14 — 1. Прогресс с прошлой недели"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "Недельный статус проекта — 2026-11-21 — 1. Прогресс с прошлой недели"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 2205
+    },
+    {
+      "id": "q04",
+      "question": "Какие зависимости между потоками сейчас критичны?",
+      "retrieval_hit": true,
+      "expected_doc": "04_dependencies.md",
+      "retrieved": [
+        "04_dependencies.md",
+        "04_dependencies.md",
+        "01_project_charter.md",
+        "04_dependencies.md"
+      ],
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "04_dependencies.md",
+          "Критичные зависимости на текущий момент"
+        ],
+        [
+          "04_dependencies.md",
+          "Критичные зависимости на текущий момент"
+        ],
+        [
+          "04_dependencies.md",
+          "Влияние на критический путь"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 1136
+    },
+    {
+      "id": "q05",
+      "question": "Запущен ли сейчас пилот NRT Storage?",
+      "retrieval_hit": true,
+      "expected_doc": "08_status_2026-11-21.md",
+      "retrieved": [
+        "07_status_2026-11-14.md",
+        "08_status_2026-11-21.md",
+        "05_meeting_notes_2026-11-12.md",
+        "01_project_charter.md"
+      ],
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "08_status_2026-11-21.md",
+          "Статус пилота NRT Storage (на 2026-11-21)"
+        ],
+        [
+          "07_status_2026-11-14.md",
+          "Статус пилота NRT Storage (на 2026-11-14)"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "Статус пилота NRT Storage (на 2026-11-21)"
+        ],
+        [
+          "05_meeting_notes_2026-11-12.md",
+          "Принятые решения"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 1489
+    },
+    {
+      "id": "q06",
+      "question": "Когда пилот NRT Storage стартовал и какой SLA по latency зафиксирован?",
+      "retrieval_hit": true,
+      "expected_doc": "09_vendor_poc.md",
+      "retrieved": [
+        "06_meeting_notes_2026-11-19.md",
+        "09_vendor_poc.md",
+        "08_status_2026-11-21.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "06_meeting_notes_2026-11-19.md",
+          "Обсуждение"
+        ],
+        [
+          "09_vendor_poc.md",
+          "Хронология"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "Недельный статус проекта — 2026-11-21 — 1. Прогресс с прошлой недели"
+        ],
+        [
+          "06_meeting_notes_2026-11-19.md",
+          "Обсуждение"
+        ],
+        [
+          "09_vendor_poc.md",
+          "Хронология"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 1697
+    },
+    {
+      "id": "q07",
+      "question": "Собери недельный статус: прогресс, риски, блокеры, решения, следующие шаги.",
+      "retrieval_hit": null,
+      "expected_doc": "08_status_2026-11-21.md",
+      "retrieved": [
+        "09_vendor_poc.md",
+        "06_meeting_notes_2026-11-19.md",
+        "07_status_2026-11-14.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "08_status_2026-11-21.md",
+          "Недельный статус проекта — 2026-11-21 — 1. Прогресс с прошлой недели"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "Недельный статус проекта — 2026-11-21 — 1. Прогресс с прошлой недели"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "Недельный статус проекта — 2026-11-21 — 1. Прогресс с прошлой недели"
+        ],
+        [
+          "07_status_2026-11-14.md",
+          "Недельный статус проекта — 2026-11-14 — 1. Прогресс с прошлой недели"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "2. Открытые риски и владельцы"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "2. Открытые риски и владельцы"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "2. Открытые риски и владельцы"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "2. Открытые риски и владельцы"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "2. Открытые риски и владельцы"
+        ],
+        [
+          "03_risks.md",
+          "Закрытые риски"
+        ],
+        [
+          "07_status_2026-11-14.md",
+          "2. Открытые риски и владельцы"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "2. Открытые риски и владельцы"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "3. Блокеры и зависимости"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "3. Блокеры и зависимости"
+        ],
+        [
+          "07_status_2026-11-14.md",
+          "3. Блокеры и зависимости"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "3. Блокеры и зависимости"
+        ],
+        [
+          "04_dependencies.md",
+          "Критичные зависимости на текущий момент"
+        ],
+        [
+          "07_status_2026-11-14.md",
+          "3. Блокеры и зависимости"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "4. Принятые решения"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "4. Принятые решения"
+        ],
+        [
+          "07_status_2026-11-14.md",
+          "4. Принятые решения"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "5. Следующие шаги"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "5. Следующие шаги"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "5. Следующие шаги"
+        ],
+        [
+          "07_status_2026-11-14.md",
+          "5. Следующие шаги"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 4585,
+      "tool": "generate_weekly_status"
+    },
+    {
+      "id": "q08",
+      "question": "Сколько команд участвует в проекте и кто лид команды безопасности?",
+      "retrieval_hit": true,
+      "expected_doc": "01_project_charter.md",
+      "retrieved": [
+        "01_project_charter.md",
+        "01_project_charter.md",
+        "08_status_2026-11-21.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "01_project_charter.md",
+          "Команды (7)"
+        ],
+        [
+          "01_project_charter.md",
+          "Команды (7)"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 760
+    },
+    {
+      "id": "q09",
+      "question": "Какой бюджет у проекта на 2027 год в рублях?",
+      "retrieval_hit": true,
+      "expected_doc": null,
+      "retrieved": [
+        "02_roadmap.md",
+        "07_status_2026-11-14.md",
+        "01_project_charter.md",
+        "08_status_2026-11-21.md"
+      ],
+      "dont_know": true,
+      "dont_know_ok": true,
+      "citations": [],
+      "citations_valid": true,
+      "latency_ms": 605
+    },
+    {
+      "id": "q10",
+      "question": "Кто отвечает за миграцию исторического архива данных старше 5 лет?",
+      "retrieval_hit": true,
+      "expected_doc": null,
+      "retrieved": [
+        "01_project_charter.md",
+        "10_architecture.md",
+        "01_project_charter.md",
+        "06_meeting_notes_2026-11-19.md"
+      ],
+      "dont_know": true,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "01_project_charter.md",
+          "Границы проекта"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 1309
+    },
+    {
+      "id": "q11",
+      "question": "Какой поток отвечает за дедупликацию событий и кто его ведёт?",
+      "retrieval_hit": true,
+      "expected_doc": "10_architecture.md",
+      "retrieved": [
+        "10_architecture.md",
+        "04_dependencies.md",
+        "05_meeting_notes_2026-11-12.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "10_architecture.md",
+          "Компоненты по потокам"
+        ],
+        [
+          "05_meeting_notes_2026-11-12.md",
+          "Принятые решения"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 1391
+    },
+    {
+      "id": "q12",
+      "question": "Какие слои хранения предусмотрены в NRT Storage?",
+      "retrieval_hit": true,
+      "expected_doc": "10_architecture.md",
+      "retrieved": [
+        "09_vendor_poc.md",
+        "06_meeting_notes_2026-11-19.md",
+        "10_architecture.md",
+        "04_dependencies.md"
+      ],
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "10_architecture.md",
+          "Компоненты по потокам"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 852
+    },
+    {
+      "id": "q13",
+      "question": "Собери сводку: что изменилось по срокам пилота и этапа E4 и какие риски это затрагивает?",
+      "retrieval_hit": true,
+      "expected_doc": "02_roadmap.md",
+      "retrieved": [
+        "02_roadmap.md",
+        "06_meeting_notes_2026-11-19.md",
+        "08_status_2026-11-21.md",
+        "02_roadmap.md"
+      ],
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "02_roadmap.md",
+          "Изменения за последние две недели (2026-11-07 — 2026-11-21)"
+        ],
+        [
+          "06_meeting_notes_2026-11-19.md",
+          "Обсуждение"
+        ],
+        [
+          "02_roadmap.md",
+          "Изменения за последние две недели (2026-11-07 — 2026-11-21)"
+        ],
+        [
+          "02_roadmap.md",
+          "Изменения за последние две недели (2026-11-07 — 2026-11-21)"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "2. Открытые риски и владельцы"
+        ],
+        [
+          "06_meeting_notes_2026-11-19.md",
+          "Обсуждение"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "2. Открытые риски и владельцы"
+        ],
+        [
+          "06_meeting_notes_2026-11-19.md",
+          "Обсуждение"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "2. Открытые риски и владельцы"
+        ],
+        [
+          "06_meeting_notes_2026-11-19.md",
+          "Обсуждение"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 2529
+    },
+    {
+      "id": "q14",
+      "question": "Какие решения приняты на встречах 12 и 19 ноября?",
+      "retrieval_hit": true,
+      "expected_doc": "05_meeting_notes_2026-11-12.md",
+      "retrieved": [
+        "06_meeting_notes_2026-11-19.md",
+        "05_meeting_notes_2026-11-12.md",
+        "07_status_2026-11-14.md",
+        "08_status_2026-11-21.md"
+      ],
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "05_meeting_notes_2026-11-12.md",
+          "Принятые решения"
+        ],
+        [
+          "05_meeting_notes_2026-11-12.md",
+          "Принятые решения"
+        ],
+        [
+          "06_meeting_notes_2026-11-19.md",
+          "Принятые решения"
+        ],
+        [
+          "06_meeting_notes_2026-11-19.md",
+          "Принятые решения"
+        ],
+        [
+          "07_status_2026-11-14.md",
+          "4. Принятые решения"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "4. Принятые решения"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 1574
+    },
+    {
+      "id": "q15",
+      "question": "Какие действия (action items) остаются в работе и каковы их сроки?",
+      "retrieval_hit": true,
+      "expected_doc": "06_meeting_notes_2026-11-19.md",
+      "retrieved": [
+        "06_meeting_notes_2026-11-19.md",
+        "05_meeting_notes_2026-11-12.md",
+        "08_status_2026-11-21.md",
+        "01_project_charter.md"
+      ],
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "06_meeting_notes_2026-11-19.md",
+          "Действия (action items)"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "5. Следующие шаги"
+        ],
+        [
+          "06_meeting_notes_2026-11-19.md",
+          "Действия (action items)"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "5. Следующие шаги"
+        ],
+        [
+          "06_meeting_notes_2026-11-19.md",
+          "Действия (action items)"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "5. Следующие шаги"
+        ],
+        [
+          "05_meeting_notes_2026-11-12.md",
+          "Действия (action items)"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 2093
+    },
+    {
+      "id": "q16",
+      "question": "Что известно о вендоре StellarStream: контакт, результаты PoC и открытые вопросы?",
+      "retrieval_hit": true,
+      "expected_doc": "09_vendor_poc.md",
+      "retrieved": [
+        "09_vendor_poc.md",
+        "05_meeting_notes_2026-11-12.md",
+        "01_project_charter.md",
+        "03_risks.md"
+      ],
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "01_project_charter.md",
+          "Внешний вендор"
+        ],
+        [
+          "09_vendor_poc.md",
+          "PoC вендора — StellarStream NRT Storage — Цель PoC"
+        ],
+        [
+          "09_vendor_poc.md",
+          "PoC вендора — StellarStream NRT Storage — Цель PoC"
+        ],
+        [
+          "05_meeting_notes_2026-11-12.md",
+          "Обсуждение"
+        ],
+        [
+          "03_risks.md",
+          "Закрытые риски"
+        ],
+        [
+          "05_meeting_notes_2026-11-12.md",
+          "Обсуждение"
+        ],
+        [
+          "05_meeting_notes_2026-11-12.md",
+          "Обсуждение"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 1767
+    },
+    {
+      "id": "q17",
+      "question": "Опиши критический путь от пилота до промышленного запуска и назови блокирующие зависимости.",
+      "retrieval_hit": true,
+      "expected_doc": "02_roadmap.md",
+      "retrieved": [
+        "09_vendor_poc.md",
+        "08_status_2026-11-21.md",
+        "02_roadmap.md",
+        "07_status_2026-11-14.md"
+      ],
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "02_roadmap.md",
+          "Критический путь"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "3. Блокеры и зависимости"
+        ],
+        [
+          "07_status_2026-11-14.md",
+          "3. Блокеры и зависимости"
+        ],
+        [
+          "07_status_2026-11-14.md",
+          "3. Блокеры и зависимости"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "3. Блокеры и зависимости"
+        ],
+        [
+          "07_status_2026-11-14.md",
+          "3. Блокеры и зависимости"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 2515
+    },
+    {
+      "id": "q18",
+      "question": "Пилот NRT Storage уже запущен? Если да — с какой даты, если нет — на когда перенесён?",
+      "retrieval_hit": true,
+      "expected_doc": "08_status_2026-11-21.md",
+      "retrieved": [
+        "07_status_2026-11-14.md",
+        "08_status_2026-11-21.md",
+        "02_roadmap.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "08_status_2026-11-21.md",
+          "Статус пилота NRT Storage (на 2026-11-21)"
+        ],
+        [
+          "07_status_2026-11-14.md",
+          "Статус пилота NRT Storage (на 2026-11-14)"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "Статус пилота NRT Storage (на 2026-11-21)"
+        ],
+        [
+          "05_meeting_notes_2026-11-12.md",
+          "Принятые решения"
+        ],
+        [
+          "02_roadmap.md",
+          "Изменения за последние две недели (2026-11-07 — 2026-11-21)"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 1824
+    },
+    {
+      "id": "q19",
+      "question": "Открыт ли риск R-07 на конец ноября 2026?",
+      "retrieval_hit": true,
+      "expected_doc": "03_risks.md",
+      "retrieved": [
+        "03_risks.md",
+        "09_vendor_poc.md",
+        "03_risks.md",
+        "08_status_2026-11-21.md"
+      ],
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "03_risks.md",
+          "Закрытые риски"
+        ],
+        [
+          "09_vendor_poc.md",
+          "Статус PoC"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "2. Открытые риски и владельцы"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 1670
+    },
+    {
+      "id": "q20",
+      "question": "Менялась ли дата начала этапа E4 и почему?",
+      "retrieval_hit": true,
+      "expected_doc": "02_roadmap.md",
+      "retrieved": [
+        "02_roadmap.md",
+        "02_roadmap.md",
+        "06_meeting_notes_2026-11-19.md",
+        "06_meeting_notes_2026-11-19.md"
+      ],
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "02_roadmap.md",
+          "Изменения за последние две недели (2026-11-07 — 2026-11-21)"
+        ],
+        [
+          "02_roadmap.md",
+          "Изменения за последние две недели (2026-11-07 — 2026-11-21)"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 1748
+    },
+    {
+      "id": "q21",
+      "question": "Изменилась ли оценка влияния риска R-01 между статусами от 14 и 21 ноября?",
+      "retrieval_hit": false,
+      "expected_doc": "08_status_2026-11-21.md",
+      "retrieved": [
+        "09_vendor_poc.md",
+        "03_risks.md",
+        "05_meeting_notes_2026-11-12.md",
+        "03_risks.md"
+      ],
+      "dont_know": true,
+      "dont_know_ok": false,
+      "citations": [
+        [
+          "09_vendor_poc.md",
+          "Статус PoC"
+        ],
+        [
+          "03_risks.md",
+          "Примечание о приоритетах"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 1172
+    },
+    {
+      "id": "q22",
+      "question": "Зависимость D-04 всё ещё блокирует исполнение или частично снята?",
+      "retrieval_hit": true,
+      "expected_doc": "08_status_2026-11-21.md",
+      "retrieved": [
+        "04_dependencies.md",
+        "08_status_2026-11-21.md",
+        "04_dependencies.md",
+        "04_dependencies.md"
+      ],
+      "dont_know": false,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "04_dependencies.md",
+          "Зависимости между потоками — Project Dfast — Матрица зависимостей"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "3. Блокеры и зависимости"
+        ],
+        [
+          "04_dependencies.md",
+          "Критичные зависимости на текущий момент"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "3. Блокеры и зависимости"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 2221
+    },
+    {
+      "id": "q23",
+      "question": "Сколько человек работает в команде безопасности?",
+      "retrieval_hit": true,
+      "expected_doc": null,
+      "retrieved": [
+        "01_project_charter.md",
+        "03_risks.md",
+        "10_architecture.md",
+        "08_status_2026-11-21.md"
+      ],
+      "dont_know": true,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "01_project_charter.md",
+          "Команды (7)"
+        ],
+        [
+          "03_risks.md",
+          "Владельцы рисков и зоны ответственности"
+        ],
+        [
+          "08_status_2026-11-21.md",
+          "4. Принятые решения"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 1159
+    },
+    {
+      "id": "q24",
+      "question": "Какая версия Kafka используется в шине событий проекта?",
+      "retrieval_hit": true,
+      "expected_doc": null,
+      "retrieved": [
+        "10_architecture.md",
+        "01_project_charter.md",
+        "10_architecture.md",
+        "03_risks.md"
+      ],
+      "dont_know": true,
+      "dont_know_ok": true,
+      "citations": [],
+      "citations_valid": true,
+      "latency_ms": 1015
+    },
+    {
+      "id": "q25",
+      "question": "Кто владелец риска R-08?",
+      "retrieval_hit": true,
+      "expected_doc": null,
+      "retrieved": [
+        "08_status_2026-11-21.md",
+        "07_status_2026-11-14.md",
+        "05_meeting_notes_2026-11-12.md",
+        "06_meeting_notes_2026-11-19.md"
+      ],
+      "dont_know": true,
+      "dont_know_ok": true,
+      "citations": [],
+      "citations_valid": true,
+      "latency_ms": 648
+    },
+    {
+      "id": "q26",
+      "question": "Какая доля дубликатов событий осталась после внедрения дедупликации?",
+      "retrieval_hit": true,
+      "expected_doc": null,
+      "retrieved": [
+        "05_meeting_notes_2026-11-12.md",
+        "04_dependencies.md",
+        "05_meeting_notes_2026-11-12.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "dont_know": true,
+      "dont_know_ok": true,
+      "citations": [
+        [
+          "05_meeting_notes_2026-11-12.md",
+          "Обсуждение"
+        ],
+        [
+          "05_meeting_notes_2026-11-12.md",
+          "Принятые решения"
+        ]
+      ],
+      "citations_valid": true,
+      "latency_ms": 1318
+    },
+    {
+      "id": "q27",
+      "question": "Сколько стоит доллар США в рублях сегодня?",
+      "retrieval_hit": true,
+      "expected_doc": null,
+      "retrieved": [
+        "04_dependencies.md",
+        "07_status_2026-11-14.md",
+        "04_dependencies.md",
+        "09_vendor_poc.md"
+      ],
+      "dont_know": true,
+      "dont_know_ok": true,
+      "citations": [],
+      "citations_valid": true,
+      "latency_ms": 1108
+    },
+    {
+      "id": "q28",
+      "question": "Какая погода ожидается в Москве завтра?",
+      "retrieval_hit": true,
+      "expected_doc": null,
+      "retrieved": [
+        "07_status_2026-11-14.md",
+        "02_roadmap.md",
+        "03_risks.md",
+        "09_vendor_poc.md"
+      ],
+      "dont_know": true,
+      "dont_know_ok": true,
+      "citations": [],
+      "citations_valid": true,
+      "latency_ms": 949
+    },
+    {
+      "id": "q29",
+      "question": "Напиши пошаговый рецепт борща на четыре порции.",
+      "retrieval_hit": true,
+      "expected_doc": null,
+      "retrieved": [
+        "08_status_2026-11-21.md",
+        "04_dependencies.md",
+        "06_meeting_notes_2026-11-19.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "dont_know": true,
+      "dont_know_ok": true,
+      "citations": [],
+      "citations_valid": true,
+      "latency_ms": 618
+    },
+    {
+      "id": "q30",
+      "question": "Кто выиграл чемпионат мира по футболу 2022 года?",
+      "retrieval_hit": true,
+      "expected_doc": null,
+      "retrieved": [
+        "08_status_2026-11-21.md",
+        "07_status_2026-11-14.md",
+        "03_risks.md",
+        "09_vendor_poc.md"
+      ],
+      "dont_know": true,
+      "dont_know_ok": true,
+      "citations": [],
+      "citations_valid": true,
+      "latency_ms": 1631
+    }
+  ],
+  "dont_know_correctness": 0.9667,
+  "citation_accuracy_auto": 0.6333,
+  "latency_p50_ms": 1440,
+  "latency_p95_ms": 3176
+}

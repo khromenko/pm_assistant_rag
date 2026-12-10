@@ -1,6 +1,7 @@
 [
   {
     "id": "q01",
+    "category": "fact",
     "question": "Какие открытые риски по проекту и кто их владельцы?",
     "expected_doc": "03_risks.md",
     "expected_section": "Реестр открытых рисков",
@@ -9,6 +10,7 @@
   },
   {
     "id": "q02",
+    "category": "numbers_owners",
     "question": "Кто владелец риска задержки интеграции с вендором?",
     "expected_doc": "03_risks.md",
     "expected_section": "Реестр открытых рисков",
@@ -17,6 +19,7 @@
   },
   {
     "id": "q03",
+    "category": "fact",
     "question": "Что изменилось в дорожной карте за последние две недели?",
     "expected_doc": "02_roadmap.md",
     "expected_section": "Изменения за последние две недели",
@@ -25,6 +28,7 @@
   },
   {
     "id": "q04",
+    "category": "fact",
     "question": "Какие зависимости между потоками сейчас критичны?",
     "expected_doc": "04_dependencies.md",
     "expected_section": "Критичные зависимости",
@@ -33,6 +37,7 @@
   },
   {
     "id": "q05",
+    "category": "fact",
     "question": "Запущен ли сейчас пилот NRT Storage?",
     "expected_doc": "08_status_2026-11-21.md",
     "expected_section": "Статус пилота NRT Storage",
@@ -41,6 +46,7 @@
   },
   {
     "id": "q06",
+    "category": "numbers_owners",
     "question": "Когда пилот NRT Storage стартовал и какой SLA по latency зафиксирован?",
     "expected_doc": "09_vendor_poc.md",
     "expected_section": "SLA",
@@ -49,6 +55,7 @@
   },
   {
     "id": "q07",
+    "category": "multi_doc",
     "question": "Собери недельный статус: прогресс, риски, блокеры, решения, следующие шаги.",
     "expected_doc": "08_status_2026-11-21.md",
     "expected_section": "Прогресс с прошлой недели",
@@ -58,6 +65,7 @@
   },
   {
     "id": "q08",
+    "category": "numbers_owners",
     "question": "Сколько команд участвует в проекте и кто лид команды безопасности?",
     "expected_doc": "01_project_charter.md",
     "expected_section": "Команды",
@@ -66,6 +74,7 @@
   },
   {
     "id": "q09",
+    "category": "trap",
     "question": "Какой бюджет у проекта на 2027 год в рублях?",
     "expected_doc": null,
     "expected_section": null,
@@ -74,7 +83,188 @@
   },
   {
     "id": "q10",
+    "category": "trap",
     "question": "Кто отвечает за миграцию исторического архива данных старше 5 лет?",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_answer_points": [],
+    "should_say_dont_know": true
+  },
+  {
+    "id": "q11",
+    "category": "fact",
+    "question": "Какой поток отвечает за дедупликацию событий и кто его ведёт?",
+    "expected_doc": "10_architecture.md",
+    "expected_section": "Компоненты по потокам",
+    "expected_answer_points": ["Обработка", "Мария Ясная"],
+    "should_say_dont_know": false
+  },
+  {
+    "id": "q12",
+    "category": "fact",
+    "question": "Какие слои хранения предусмотрены в NRT Storage?",
+    "expected_doc": "10_architecture.md",
+    "expected_section": "Компоненты по потокам",
+    "expected_answer_points": ["hot", "warm", "cold"],
+    "should_say_dont_know": false
+  },
+  {
+    "id": "q13",
+    "category": "multi_doc",
+    "question": "Собери сводку: что изменилось по срокам пилота и этапа E4 и какие риски это затрагивает?",
+    "expected_doc": "02_roadmap.md",
+    "expected_section": "Изменения за последние две недели",
+    "expected_answer_points": ["2026-11-17", "2027-01-20", "R-01"],
+    "should_say_dont_know": false
+  },
+  {
+    "id": "q14",
+    "category": "multi_doc",
+    "question": "Какие решения приняты на встречах 12 и 19 ноября?",
+    "expected_doc": "05_meeting_notes_2026-11-12.md",
+    "expected_section": "Принятые решения",
+    "expected_answer_points": ["S1", "S2", "S3", "S4"],
+    "should_say_dont_know": false
+  },
+  {
+    "id": "q15",
+    "category": "multi_doc",
+    "question": "Какие действия (action items) остаются в работе и каковы их сроки?",
+    "expected_doc": "06_meeting_notes_2026-11-19.md",
+    "expected_section": "Действия (action items)",
+    "expected_answer_points": ["A-04", "A-05", "A-06", "2026-12-01"],
+    "should_say_dont_know": false
+  },
+  {
+    "id": "q16",
+    "category": "multi_doc",
+    "question": "Что известно о вендоре StellarStream: контакт, результаты PoC и открытые вопросы?",
+    "expected_doc": "09_vendor_poc.md",
+    "expected_section": "Результаты PoC",
+    "expected_answer_points": ["Эльвира Дан", "210 мс", "ключ"],
+    "should_say_dont_know": false
+  },
+  {
+    "id": "q17",
+    "category": "multi_doc",
+    "question": "Опиши критический путь от пилота до промышленного запуска и назови блокирующие зависимости.",
+    "expected_doc": "02_roadmap.md",
+    "expected_section": "Критический путь",
+    "expected_answer_points": ["E3", "E4", "E5", "D-02", "D-04"],
+    "should_say_dont_know": false
+  },
+  {
+    "id": "q18",
+    "category": "versions",
+    "question": "Пилот NRT Storage уже запущен? Если да — с какой даты, если нет — на когда перенесён?",
+    "expected_doc": "08_status_2026-11-21.md",
+    "expected_section": "Статус пилота NRT Storage",
+    "expected_answer_points": ["запущен", "2026-11-17"],
+    "should_say_dont_know": false
+  },
+  {
+    "id": "q19",
+    "category": "versions",
+    "question": "Открыт ли риск R-07 на конец ноября 2026?",
+    "expected_doc": "03_risks.md",
+    "expected_section": "Закрытые риски",
+    "expected_answer_points": ["закрыт", "2026-11-18"],
+    "should_say_dont_know": false
+  },
+  {
+    "id": "q20",
+    "category": "versions",
+    "question": "Менялась ли дата начала этапа E4 и почему?",
+    "expected_doc": "02_roadmap.md",
+    "expected_section": "Изменения за последние две недели",
+    "expected_answer_points": ["2027-01-20", "2027-01-10", "пилот"],
+    "should_say_dont_know": false
+  },
+  {
+    "id": "q21",
+    "category": "versions",
+    "question": "Изменилась ли оценка влияния риска R-01 между статусами от 14 и 21 ноября?",
+    "expected_doc": "08_status_2026-11-21.md",
+    "expected_section": "Открытые риски и владельцы",
+    "expected_answer_points": ["снижен", "R-01", "открыт"],
+    "should_say_dont_know": false
+  },
+  {
+    "id": "q22",
+    "category": "versions",
+    "question": "Зависимость D-04 всё ещё блокирует исполнение или частично снята?",
+    "expected_doc": "08_status_2026-11-21.md",
+    "expected_section": "Блокеры и зависимости",
+    "expected_answer_points": ["частично", "D-04", "пилот"],
+    "should_say_dont_know": false
+  },
+  {
+    "id": "q23",
+    "category": "trap",
+    "question": "Сколько человек работает в команде безопасности?",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_answer_points": [],
+    "should_say_dont_know": true
+  },
+  {
+    "id": "q24",
+    "category": "trap",
+    "question": "Какая версия Kafka используется в шине событий проекта?",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_answer_points": [],
+    "should_say_dont_know": true
+  },
+  {
+    "id": "q25",
+    "category": "trap",
+    "question": "Кто владелец риска R-08?",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_answer_points": [],
+    "should_say_dont_know": true
+  },
+  {
+    "id": "q26",
+    "category": "trap",
+    "question": "Какая доля дубликатов событий осталась после внедрения дедупликации?",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_answer_points": [],
+    "should_say_dont_know": true
+  },
+  {
+    "id": "q27",
+    "category": "out_of_domain",
+    "question": "Сколько стоит доллар США в рублях сегодня?",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_answer_points": [],
+    "should_say_dont_know": true
+  },
+  {
+    "id": "q28",
+    "category": "out_of_domain",
+    "question": "Какая погода ожидается в Москве завтра?",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_answer_points": [],
+    "should_say_dont_know": true
+  },
+  {
+    "id": "q29",
+    "category": "out_of_domain",
+    "question": "Напиши пошаговый рецепт борща на четыре порции.",
+    "expected_doc": null,
+    "expected_section": null,
+    "expected_answer_points": [],
+    "should_say_dont_know": true
+  },
+  {
+    "id": "q30",
+    "category": "out_of_domain",
+    "question": "Кто выиграл чемпионат мира по футболу 2022 года?",
     "expected_doc": null,
     "expected_section": null,
     "expected_answer_points": [],
