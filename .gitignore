@@ -31,3 +31,8 @@ Thumbs.db
 *.log
 *.err
 streamlit*.txt
+
+# Traces / load artefacts (этап 2): рабочие прогоны не коммитим,
+# в git идут только обезличенные примеры (docs/traces_example.jsonl)
+data/traces/
+data/load/

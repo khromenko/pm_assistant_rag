@@ -1,0 +1,20 @@
+{
+  "traces": 4,
+  "answers_with_llm": 4,
+  "answers_without_tariff": 0,
+  "cost_rub_total": 0.3429,
+  "providers": [
+    {
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "requests": 4,
+      "answers": 4,
+      "prompt_tokens": 5283,
+      "completion_tokens": 2251,
+      "cost_rub_total": 0.3429,
+      "cost_rub_per_answer": 0.085722,
+      "cost_rub_per_1000_answers": 85.72,
+      "share_of_cost": 1.0
+    }
+  ]
+}

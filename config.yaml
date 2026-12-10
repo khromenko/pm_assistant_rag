@@ -33,5 +33,8 @@ traces:
   backend: jsonl              # jsonl | langfuse | both | null (§2.1)
   path: data/traces/traces.jsonl
 
+cost:
+  usd_rub_rate: 80.0          # курс для cost_rub; фиксируется вручную (см. README/§2.5)
+
 agent:
   router_mode: deterministic  # deterministic | llm

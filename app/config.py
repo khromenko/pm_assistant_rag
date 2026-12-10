@@ -34,6 +34,7 @@ YAML_FIELDS: dict[str, tuple[str, ...]] = {
     "trace_backend": ("traces", "backend"),
     "trace_path": ("traces", "path"),
     "router_mode": ("agent", "router_mode"),
+    "cost_usd_rub_rate": ("cost", "usd_rub_rate"),
 }
 
 
@@ -146,6 +147,9 @@ class Settings(BaseSettings):
     langfuse_host: str = Field(default="http://localhost:3000")
     langfuse_public_key: str = Field(default="")
     langfuse_secret_key: str = Field(default="")
+
+    # --- Cost (§2.5): fixed FX rate, tariffs live in app/cost.py ---
+    cost_usd_rub_rate: float = Field(default=80.0)
 
     # --- Config file (YAML defaults; env/.env has higher priority) ---
     config_file: Path = Field(default=Path("config.yaml"))

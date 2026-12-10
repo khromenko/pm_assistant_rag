@@ -127,6 +127,13 @@ def build_event(
         config_digest = ""
 
     total = retrieval_ms + llm_ms
+    if cost_rub is None and (prompt_tokens or completion_tokens):
+        from app.cost import cost_rub_or_none
+
+        cost_rub = cost_rub_or_none(
+            prompt_tokens, completion_tokens, settings.llm_provider, settings.llm_model
+        )
+
     return TraceEvent(
         request_id=request_id or new_request_id(),
         ts=utc_now_iso(),
