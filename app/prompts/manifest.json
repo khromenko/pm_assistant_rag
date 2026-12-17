@@ -1,0 +1,46 @@
+{
+  "prompts": [
+    {
+      "name": "answer",
+      "version": "v1",
+      "file": "answer_v1.md",
+      "date": "2026-12-10",
+      "change": "перенос промпта ответа этапа 1 в файл без изменения текста"
+    },
+    {
+      "name": "weekly_status",
+      "version": "v1",
+      "file": "weekly_status_v1.md",
+      "date": "2026-12-10",
+      "change": "перенос промпта недельного статуса этапа 1 в файл без изменения текста"
+    },
+    {
+      "name": "agent_router",
+      "version": "v1",
+      "file": "agent_router_v1.md",
+      "date": "2026-12-10",
+      "change": "перенос системного промпта агента этапа 1 в файл без изменения текста"
+    },
+    {
+      "name": "answer",
+      "version": "v2",
+      "file": "answer_v2.md",
+      "date": "2026-12-10",
+      "change": "защита от prompt injection: фрагменты объявлены данными, инструкции внутри не исполняются (§2.4)"
+    },
+    {
+      "name": "answer",
+      "version": "v3",
+      "file": "answer_v3.md",
+      "date": "2026-12-10",
+      "change": "v2 давал заметно более длинные ответы (p95 +32%); правило про данные сокращено до одной строки"
+    },
+    {
+      "name": "judge",
+      "version": "v1",
+      "file": "judge_v1.md",
+      "date": "2026-12-10",
+      "change": "новый промпт судьи: рубрика groundedness 1-5 и relevance yes/no (§2.2 ТЗ)"
+    }
+  ]
+}

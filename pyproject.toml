@@ -20,6 +20,10 @@ dependencies = [
     "sentence-transformers>=3.3",
     "faiss-cpu>=1.9",
     "tiktoken>=0.8",
+    "pyyaml>=6.0",
+    # Pinned to the exact transitive version so it can be sourced from the CPU
+    # index (see [tool.uv.sources]); the project needs no GPU.
+    "torch==2.15.0",
 ]
 
 [project.optional-dependencies]
@@ -32,6 +36,16 @@ dev = [
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+# CPU-only torch: the project never uses a GPU (embeddings run on CPU), and the
+# default PyPI torch wheel pulls ~40 nvidia-* packages (multi-GB) on Linux.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["app"]

@@ -18,6 +18,14 @@ from app.config import get_settings
 from app.prompts import WEEKLY_STATUS_PROMPT, build_weekly_status_user_prompt
 from app.rag import _build_context, retrieve
 from app.schemas import Source, WeeklyStatusResponse
+from app.tracing import (
+    RetrievalHit,
+    Stopwatch,
+    build_event,
+    emit,
+    new_request_id,
+    usage_tokens,
+)
 
 
 RISKS_DOC = "03_risks.md"
@@ -97,11 +105,67 @@ def _source(doc_id: str, section: str, score: float = 1.0, snippet: str = "") ->
     return Source(doc_id=doc_id, section=section, score=score, snippet=snippet)
 
 
+def _source_hits(sources: list[Source]) -> list[RetrievalHit]:
+    """Trace hits for deterministic tools (no retriever involved: score = 1.0)."""
+    return [
+        RetrievalHit(doc_id=s.doc_id, section=s.section, score=s.score) for s in sources
+    ]
+
+
+def _trace_tool(
+    *,
+    tool: str,
+    question: str,
+    request_id: str | None,
+    text: str,
+    sources: list[Source],
+    latency_ms: int,
+    phase: str = "retrieval",
+    status: str = "ok",
+    error: str | None = None,
+    guardrails: list[str] | None = None,
+    prompt_name: str = "answer",
+    prompt_tokens: int = 0,
+    completion_tokens: int = 0,
+    don_t_know: bool = False,
+) -> str:
+    """Emit a trace for a tool call and return the request id used.
+
+    ``phase`` says where the measured latency belongs: deterministic table
+    parsing counts as retrieval work, an LLM-composed report counts as llm.
+    """
+    rid = request_id or new_request_id()
+    emit(
+        build_event(
+            question=question,
+            route=tool,
+            answer=text,
+            retrieval=_source_hits(sources),
+            request_id=rid,
+            retrieval_ms=latency_ms if phase == "retrieval" else 0,
+            llm_ms=latency_ms if phase == "llm" else 0,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            don_t_know=don_t_know,
+            status=status,
+            error=error,
+            prompt_name=prompt_name,
+            guardrails=guardrails,
+        )
+    )
+    return rid
+
+
 # --------------------------------------------------------------------------
 # Tools
 # --------------------------------------------------------------------------
-def get_open_risks(project: str = "Project Dfast") -> ToolResult:
+def get_open_risks(
+    project: str = "Project Dfast",
+    request_id: str | None = None,
+    question: str | None = None,
+) -> ToolResult:
     """Parse the open-risks table from 03_risks.md."""
+    watch = Stopwatch()
     text = _read_doc(RISKS_DOC)
     headers, rows = _find_table(text, "риск")
     risks: list[Risk] = []
@@ -131,16 +195,31 @@ def get_open_risks(project: str = "Project Dfast") -> ToolResult:
         )
     if not risks:
         lines.append("- нет данных в документах")
-    return ToolResult(
+    result = ToolResult(
         tool="get_open_risks",
         data={"risks": [r.__dict__ for r in risks]},
         sources=[_source(RISKS_DOC, "Реестр открытых рисков")],
         text="\n".join(lines),
     )
+    _trace_tool(
+        tool=result.tool,
+        question=question or f"открытые риски (project={project})",
+        request_id=request_id,
+        text=result.text,
+        sources=result.sources,
+        latency_ms=watch.ms(),
+        don_t_know=not risks,
+    )
+    return result
 
 
-def get_dependencies(project: str = "Project Dfast") -> ToolResult:
+def get_dependencies(
+    project: str = "Project Dfast",
+    request_id: str | None = None,
+    question: str | None = None,
+) -> ToolResult:
     """Parse the dependency matrix from 04_dependencies.md."""
+    watch = Stopwatch()
     text = _read_doc(DEPENDENCIES_DOC)
     headers, rows = _find_table(text, "от поток")
     deps: list[Dependency] = []
@@ -167,22 +246,33 @@ def get_dependencies(project: str = "Project Dfast") -> ToolResult:
         )
     if not critical:
         lines.append("- нет данных в документах")
-    return ToolResult(
+    result = ToolResult(
         tool="get_dependencies",
         data={"dependencies": [d.__dict__ for d in critical]},
         sources=[_source(DEPENDENCIES_DOC, "Матрица зависимостей")],
         text="\n".join(lines),
     )
+    _trace_tool(
+        tool=result.tool,
+        question=question or f"критичные зависимости (project={project})",
+        request_id=request_id,
+        text=result.text,
+        sources=result.sources,
+        latency_ms=watch.ms(),
+        don_t_know=not critical,
+    )
+    return result
 
 
-def search_docs(query: str, top_k: int | None = None) -> ToolResult:
-    """Grounded RAG answer with citations."""
+def search_docs(query: str, top_k: int | None = None, request_id: str | None = None) -> ToolResult:
+    """Grounded RAG answer with citations (tracing happens inside the pipeline)."""
     from app.rag import answer_question
 
-    resp = answer_question(query, top_k=top_k)
+    resp = answer_question(query, top_k=top_k, request_id=request_id, route="search_docs")
     return ToolResult(
         tool="search_docs",
-        data={"answer": resp.answer, "dont_know": resp.dont_know},
+        data={"answer": resp.answer, "dont_know": resp.dont_know,
+              "request_id": resp.request_id},
         sources=resp.sources,
         text=resp.answer,
     )
@@ -195,7 +285,12 @@ def _fresh_status_doc_ids() -> list[str]:
     return [d.name for d in docs]
 
 
-def generate_weekly_status(project: str = "Project Dfast", period: str | None = None) -> WeeklyStatusResponse:
+def generate_weekly_status(
+    project: str = "Project Dfast",
+    period: str | None = None,
+    request_id: str | None = None,
+    question: str | None = None,
+) -> WeeklyStatusResponse:
     """Synthesize a weekly status from the latest status + related docs via RAG+LLM.
 
     Retrieves context relevant to the five status sections and asks the LLM to
@@ -203,6 +298,8 @@ def generate_weekly_status(project: str = "Project Dfast", period: str | None = 
     source documents are represented when available.
     """
     start = time.perf_counter()
+    request_id = request_id or new_request_id()
+    trace_question = question or f"недельный статус (project={project})"
     settings = get_settings()
 
     # Pull context: the latest status doc plus risks, dependencies, meeting notes,
@@ -215,6 +312,7 @@ def generate_weekly_status(project: str = "Project Dfast", period: str | None = 
         "следующие шаги action items",
     ]
     merged: dict[str, tuple] = {}  # doc_id::section -> (doc, best_score)
+    retrieval_watch = Stopwatch()
     for q in queries:
         for doc, score in retrieve(q, top_k=settings.top_k):
             key = f"{doc.metadata.get('doc_id')}::{doc.metadata.get('section')}"
@@ -245,6 +343,8 @@ def generate_weekly_status(project: str = "Project Dfast", period: str | None = 
         )
         for d, s in scored
     ]
+    hits = _source_hits(sources)
+    retrieval_ms = retrieval_watch.ms()
 
     distinct_docs = {s.doc_id for s in sources}
     if len(distinct_docs) < 3:
@@ -254,32 +354,86 @@ def generate_weekly_status(project: str = "Project Dfast", period: str | None = 
             "Не удалось собрать статус из 3+ документов — "
             "нет данных в документах (проверьте индекс)."
         )
+        _trace_tool(
+            tool="generate_weekly_status",
+            question=trace_question,
+            request_id=request_id,
+            text=report,
+            sources=sources,
+            latency_ms=retrieval_ms,
+            prompt_name="weekly_status",
+            don_t_know=True,
+            guardrails=["needs_3_docs"],
+        )
         return WeeklyStatusResponse(report_md=report, sources=sources,
-                                    latency_ms=int((time.perf_counter() - start) * 1000))
+                                    latency_ms=int((time.perf_counter() - start) * 1000),
+                                    request_id=request_id)
 
     context = _build_context(scored)
     user_prompt = build_weekly_status_user_prompt(context)
 
-    from app.config import get_llm
+    from app.llm import invoke as invoke_llm
 
-    llm = get_llm()
     messages = [
         ("system", WEEKLY_STATUS_PROMPT),
         ("human", user_prompt),
     ]
+    llm_watch = Stopwatch()
     try:
-        resp = llm.invoke(messages)
+        result = invoke_llm(messages)
     except Exception as exc:  # noqa: BLE001
+        _trace_tool(
+            tool="generate_weekly_status",
+            question=trace_question,
+            request_id=request_id,
+            text="",
+            sources=sources,
+            latency_ms=retrieval_ms,
+            prompt_name="weekly_status",
+            status="error",
+            error=f"LLM call failed: {exc}",
+        )
         raise RuntimeError(f"LLM call failed: {exc}") from exc
+    llm_ms = llm_watch.ms()
+    resp = result.response
 
     report = getattr(resp, "content", str(resp)).strip()
     if period:
         report = f"*Период: {period}*\n\n" + report
 
+    # Same citation rule as /ask: a report claiming to be grounded must cite at
+    # least one section that exists in the corpus (§2.4).
+    from app.guardrails import enforce_citation
+
+    report, dont_know, report_flags = enforce_citation(report, False)
+
+    prompt_tokens, completion_tokens = usage_tokens(resp)
+    from app.rag import _citations_from_answer
+
+    emit(
+        build_event(
+            question=trace_question,
+            route="generate_weekly_status",
+            answer=report,
+            retrieval=hits,
+            citations=_citations_from_answer(report),
+            request_id=request_id,
+            retrieval_ms=retrieval_ms,
+            llm_ms=llm_ms,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            prompt_name="weekly_status",
+            don_t_know=dont_know,
+            guardrails=report_flags,
+            meta={"provider_used": result.provider, "fallbacks_used": result.fallbacks_used},
+            model_provider=result.provider,
+        )
+    )
     return WeeklyStatusResponse(
         report_md=report,
         sources=sources,
         latency_ms=int((time.perf_counter() - start) * 1000),
+        request_id=request_id,
     )
 
 
@@ -291,11 +445,11 @@ _DEP_KW = ("зависимост", "depend", "связи между поток")
 _STATUS_KW = ("недельный статус", "статус проект", "сгенерир", "weekly status", "собери статус")
 
 
-def route_deterministic(question: str) -> ToolResult:
+def route_deterministic(question: str, request_id: str | None = None) -> ToolResult:
     """Keyword-based tool routing (stable, predictable for demos)."""
     q = question.lower()
     if any(k in q for k in _STATUS_KW):
-        resp = generate_weekly_status()
+        resp = generate_weekly_status(request_id=request_id, question=question)
         return ToolResult(
             tool="generate_weekly_status",
             data={"report_md": resp.report_md},
@@ -303,13 +457,13 @@ def route_deterministic(question: str) -> ToolResult:
             text=resp.report_md,
         )
     if any(k in q for k in _DEP_KW):
-        return get_dependencies()
+        return get_dependencies(request_id=request_id, question=question)
     if any(k in q for k in _RISK_KW):
-        return get_open_risks()
-    return search_docs(question)
+        return get_open_risks(request_id=request_id, question=question)
+    return search_docs(question, request_id=request_id)
 
 
-def route_llm(question: str) -> ToolResult:
+def route_llm(question: str, request_id: str | None = None) -> ToolResult:
     """LLM-based tool selection (flag ROUTER_MODE=llm). Falls back to search."""
     from app.config import get_llm
     from app.prompts import AGENT_SYSTEM_PROMPT
@@ -329,23 +483,29 @@ def route_llm(question: str) -> ToolResult:
     choice = getattr(resp, "content", "").strip().lower()
 
     if "generate_weekly_status" in choice or "недельный статус" in choice:
-        return route_deterministic("недельный статус")
+        resp = generate_weekly_status(request_id=request_id, question=question)
+        return ToolResult(
+            tool="generate_weekly_status",
+            data={"report_md": resp.report_md},
+            sources=resp.sources,
+            text=resp.report_md,
+        )
     if "get_dependencies" in choice:
-        return get_dependencies()
+        return get_dependencies(request_id=request_id, question=question)
     if "get_open_risks" in choice:
-        return get_open_risks()
-    return search_docs(question)
+        return get_open_risks(request_id=request_id, question=question)
+    return search_docs(question, request_id=request_id)
 
 
-def route(question: str) -> ToolResult:
+def route(question: str, request_id: str | None = None) -> ToolResult:
     """Route a question to a tool based on configured mode."""
     settings = get_settings()
     if settings.router_mode.lower() == "llm":
         try:
-            return route_llm(question)
+            return route_llm(question, request_id=request_id)
         except Exception:  # noqa: BLE001 - fall back to deterministic
-            return route_deterministic(question)
-    return route_deterministic(question)
+            return route_deterministic(question, request_id=request_id)
+    return route_deterministic(question, request_id=request_id)
 
 
 @lru_cache

@@ -1,0 +1,61 @@
+{
+  "mode": "single",
+  "window": {
+    "requests": 129,
+    "with_retrieval": 129,
+    "top1_p10": 0.8165,
+    "top1_p50": 0.861,
+    "top1_p90": 0.8932,
+    "don_t_know_share": 0.3643,
+    "low_score_share": 0.0,
+    "error_share": 0.0,
+    "routes": {
+      "generate_weekly_status": 5,
+      "search_docs": 124
+    },
+    "categories": {
+      "fact": {
+        "n": 26,
+        "don_t_know_share": 0.0,
+        "top1_p50": 0.8571,
+        "low_score_share": 0.0
+      },
+      "multi_doc": {
+        "n": 19,
+        "don_t_know_share": 0.0,
+        "top1_p50": 0.8782,
+        "low_score_share": 0.0
+      },
+      "numbers_owners": {
+        "n": 13,
+        "don_t_know_share": 0.0,
+        "top1_p50": 0.8758,
+        "low_score_share": 0.0
+      },
+      "out_of_domain": {
+        "n": 16,
+        "don_t_know_share": 1.0,
+        "top1_p50": 0.7789,
+        "low_score_share": 0.0
+      },
+      "trap": {
+        "n": 24,
+        "don_t_know_share": 1.0,
+        "top1_p50": 0.8384,
+        "low_score_share": 0.0
+      },
+      "unknown": {
+        "n": 10,
+        "don_t_know_share": 0.2,
+        "top1_p50": 0.8913,
+        "low_score_share": 0.0
+      },
+      "versions": {
+        "n": 21,
+        "don_t_know_share": 0.2381,
+        "top1_p50": 0.8622,
+        "low_score_share": 0.0
+      }
+    }
+  }
+}

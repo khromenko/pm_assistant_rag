@@ -1,0 +1,55 @@
+# Единая конфигурация качества и путей (этап 2, §2.6 ТЗ).
+#
+# Всё, что влияет на качество ответа, живёт здесь: модель, температура, top-k,
+# порог «не знаю», чанкинг, бэкенды индекса и трейсов. Переменные окружения
+# (.env) имеют приоритет над этим файлом, поэтому локальные секреты и
+# переопределения (например, LLM_PROVIDER=ollama) сюда не пишутся.
+#
+# Изменение этого файла (как и файлов app/prompts/*.md) = прогон evals против
+# baseline + запись в CHANGELOG.md. Хеш эффективной конфигурации и промптов
+# пишется в каждый трейс как config_hash.
+
+llm:
+  # Используется ТОЛЬКО DeepSeek. OpenAI/GigaChat/Ollama в проекте не используются:
+  # провайдеры в фабрике остаются (совместимость с этапом 1), но замеров по ним нет
+  # и в отчёты они не попадают — пустая ячейка честнее выдуманного числа.
+  provider: deepseek          # deepseek | openai | gigachat | ollama (используется deepseek)
+  model: deepseek-chat
+  temperature: 0.1
+  max_tokens: 700
+  timeout_s: 30
+  # Fallback-цепочка (§2.4) реализована и покрыта тестами, но НЕ включена:
+  # резервных провайдеров нет, пустая строка = только основной.
+  fallback_providers: ""
+
+limits:
+  max_question_chars: 1000
+  domain_min_score: null       # null -> min_score; на этом корпусе порог не разделяет домен
+
+rag:
+  embed_model: intfloat/multilingual-e5-small
+  chunk_size: 700
+  chunk_overlap: 100
+  top_k: 4
+  min_score: 0.30             # ниже порога -> «нет данных в документах»
+
+paths:
+  index_path: ./faiss_index
+  docs_path: ./data/docs
+  prompts_dir: app/prompts
+
+index:
+  backend: faiss              # faiss | clickhouse — обе реализации за фасадом (§2.9)
+  clickhouse_url: http://localhost:8123
+  clickhouse_database: default
+  clickhouse_table: rag_chunks
+
+traces:
+  backend: jsonl              # jsonl | langfuse | both | null (§2.1)
+  path: data/traces/traces.jsonl
+
+cost:
+  usd_rub_rate: 80.0          # курс для cost_rub; фиксируется вручную (см. README/§2.5)
+
+agent:
+  router_mode: deterministic  # deterministic | llm

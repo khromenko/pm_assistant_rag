@@ -8,6 +8,7 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
+.venv-linux/
 venv/
 .pytest_cache/
 .ruff_cache/
@@ -30,3 +31,9 @@ Thumbs.db
 *.log
 *.err
 streamlit*.txt
+
+# Traces / load artefacts (этап 2): рабочие прогоны не коммитим,
+# в git идут только обезличенные примеры (docs/traces_example.jsonl).
+# Отчёты нагрузки (data/load/*.json) — маленькие агрегаты без текстов ответов,
+# их коммитим: на них ссылаются README и CHANGELOG.
+data/traces/

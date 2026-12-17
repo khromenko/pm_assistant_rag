@@ -39,5 +39,35 @@ services:
       api:
         condition: service_healthy
 
+  # --- Вариант бэкенда индекса (ТЗ §2.9). Поднимается только явно:
+  #     docker compose --profile observability up -d clickhouse
+  # Дефолтный `docker compose up` от него не зависит (работает FAISS).
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8-alpine
+    profiles: ["observability"]
+    environment:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ""
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8123/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  # API с индексом в ClickHouse (тот же образ, другой бэкенд):
+  #   docker compose --profile observability up -d clickhouse
+  #   docker compose --profile observability run --rm -e INDEX_BACKEND=clickhouse \
+  #     -e CLICKHOUSE_URL=http://clickhouse:8123 api python scripts/ingest.py
+  #   docker compose --profile observability run --rm -e INDEX_BACKEND=clickhouse \
+  #     -e CLICKHOUSE_URL=http://clickhouse:8123 api python scripts/index_parity.py
+
 volumes:
   faiss_index:
+  clickhouse_data:

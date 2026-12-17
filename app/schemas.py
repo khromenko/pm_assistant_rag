@@ -16,7 +16,11 @@ class Source(BaseModel):
 
 
 class AskRequest(BaseModel):
-    question: str = Field(min_length=1, description="User question in Russian")
+    question: str = Field(
+        min_length=1,
+        max_length=2000,
+        description="User question in Russian (soft limit from config is 1000 chars)",
+    )
     top_k: int | None = Field(default=None, description="Override number of retrieved chunks")
     use_agent: bool = Field(
         default=False,
@@ -30,6 +34,7 @@ class AskResponse(BaseModel):
     dont_know: bool = Field(default=False, description="True if answer not found in docs")
     latency_ms: int = Field(default=0, description="End-to-end latency in milliseconds")
     tool: str | None = Field(default=None, description="Agent tool used, if any")
+    request_id: str = Field(default="", description="Trace id, also returned in X-Request-ID")
 
 
 class WeeklyStatusRequest(BaseModel):
@@ -46,6 +51,7 @@ class WeeklyStatusResponse(BaseModel):
     report_md: str = Field(description="Structured weekly status in Markdown with citations")
     sources: list[Source] = Field(default_factory=list)
     latency_ms: int = Field(default=0)
+    request_id: str = Field(default="", description="Trace id, also returned in X-Request-ID")
 
 
 class HealthResponse(BaseModel):

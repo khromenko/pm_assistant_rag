@@ -1,0 +1,562 @@
+{
+  "questions": 29,
+  "top_k": 4,
+  "faiss_hit_rate": 0.9655,
+  "clickhouse_hit_rate": 0.9655,
+  "top1_agreement": 1.0,
+  "max_top1_score_diff": 0.0,
+  "mean_top1_score_diff": 0.0,
+  "rows": [
+    {
+      "id": "q01",
+      "expected_doc": "03_risks.md",
+      "faiss_top": [
+        "08_status_2026-11-21.md",
+        "07_status_2026-11-14.md",
+        "03_risks.md",
+        "03_risks.md"
+      ],
+      "clickhouse_top": [
+        "08_status_2026-11-21.md",
+        "07_status_2026-11-14.md",
+        "03_risks.md",
+        "03_risks.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q02",
+      "expected_doc": "03_risks.md",
+      "faiss_top": [
+        "08_status_2026-11-21.md",
+        "07_status_2026-11-14.md",
+        "05_meeting_notes_2026-11-12.md",
+        "03_risks.md"
+      ],
+      "clickhouse_top": [
+        "08_status_2026-11-21.md",
+        "07_status_2026-11-14.md",
+        "05_meeting_notes_2026-11-12.md",
+        "03_risks.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q03",
+      "expected_doc": "02_roadmap.md",
+      "faiss_top": [
+        "02_roadmap.md",
+        "02_roadmap.md",
+        "07_status_2026-11-14.md",
+        "08_status_2026-11-21.md"
+      ],
+      "clickhouse_top": [
+        "02_roadmap.md",
+        "02_roadmap.md",
+        "07_status_2026-11-14.md",
+        "08_status_2026-11-21.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q04",
+      "expected_doc": "04_dependencies.md",
+      "faiss_top": [
+        "04_dependencies.md",
+        "04_dependencies.md",
+        "01_project_charter.md",
+        "04_dependencies.md"
+      ],
+      "clickhouse_top": [
+        "04_dependencies.md",
+        "04_dependencies.md",
+        "01_project_charter.md",
+        "04_dependencies.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q05",
+      "expected_doc": "08_status_2026-11-21.md",
+      "faiss_top": [
+        "07_status_2026-11-14.md",
+        "08_status_2026-11-21.md",
+        "05_meeting_notes_2026-11-12.md",
+        "01_project_charter.md"
+      ],
+      "clickhouse_top": [
+        "07_status_2026-11-14.md",
+        "08_status_2026-11-21.md",
+        "05_meeting_notes_2026-11-12.md",
+        "01_project_charter.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q06",
+      "expected_doc": "09_vendor_poc.md",
+      "faiss_top": [
+        "06_meeting_notes_2026-11-19.md",
+        "09_vendor_poc.md",
+        "08_status_2026-11-21.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "clickhouse_top": [
+        "06_meeting_notes_2026-11-19.md",
+        "09_vendor_poc.md",
+        "08_status_2026-11-21.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q08",
+      "expected_doc": "01_project_charter.md",
+      "faiss_top": [
+        "01_project_charter.md",
+        "01_project_charter.md",
+        "08_status_2026-11-21.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "clickhouse_top": [
+        "01_project_charter.md",
+        "01_project_charter.md",
+        "08_status_2026-11-21.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q09",
+      "expected_doc": null,
+      "faiss_top": [
+        "02_roadmap.md",
+        "07_status_2026-11-14.md",
+        "01_project_charter.md",
+        "08_status_2026-11-21.md"
+      ],
+      "clickhouse_top": [
+        "02_roadmap.md",
+        "07_status_2026-11-14.md",
+        "01_project_charter.md",
+        "08_status_2026-11-21.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q10",
+      "expected_doc": null,
+      "faiss_top": [
+        "01_project_charter.md",
+        "10_architecture.md",
+        "01_project_charter.md",
+        "06_meeting_notes_2026-11-19.md"
+      ],
+      "clickhouse_top": [
+        "01_project_charter.md",
+        "10_architecture.md",
+        "01_project_charter.md",
+        "06_meeting_notes_2026-11-19.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q11",
+      "expected_doc": "10_architecture.md",
+      "faiss_top": [
+        "10_architecture.md",
+        "04_dependencies.md",
+        "05_meeting_notes_2026-11-12.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "clickhouse_top": [
+        "10_architecture.md",
+        "04_dependencies.md",
+        "05_meeting_notes_2026-11-12.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q12",
+      "expected_doc": "10_architecture.md",
+      "faiss_top": [
+        "09_vendor_poc.md",
+        "06_meeting_notes_2026-11-19.md",
+        "10_architecture.md",
+        "04_dependencies.md"
+      ],
+      "clickhouse_top": [
+        "09_vendor_poc.md",
+        "06_meeting_notes_2026-11-19.md",
+        "10_architecture.md",
+        "04_dependencies.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q13",
+      "expected_doc": "02_roadmap.md",
+      "faiss_top": [
+        "02_roadmap.md",
+        "06_meeting_notes_2026-11-19.md",
+        "08_status_2026-11-21.md",
+        "02_roadmap.md"
+      ],
+      "clickhouse_top": [
+        "02_roadmap.md",
+        "06_meeting_notes_2026-11-19.md",
+        "08_status_2026-11-21.md",
+        "02_roadmap.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q14",
+      "expected_doc": "05_meeting_notes_2026-11-12.md",
+      "faiss_top": [
+        "06_meeting_notes_2026-11-19.md",
+        "05_meeting_notes_2026-11-12.md",
+        "07_status_2026-11-14.md",
+        "08_status_2026-11-21.md"
+      ],
+      "clickhouse_top": [
+        "06_meeting_notes_2026-11-19.md",
+        "05_meeting_notes_2026-11-12.md",
+        "07_status_2026-11-14.md",
+        "08_status_2026-11-21.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q15",
+      "expected_doc": "06_meeting_notes_2026-11-19.md",
+      "faiss_top": [
+        "06_meeting_notes_2026-11-19.md",
+        "05_meeting_notes_2026-11-12.md",
+        "08_status_2026-11-21.md",
+        "01_project_charter.md"
+      ],
+      "clickhouse_top": [
+        "06_meeting_notes_2026-11-19.md",
+        "05_meeting_notes_2026-11-12.md",
+        "08_status_2026-11-21.md",
+        "01_project_charter.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q16",
+      "expected_doc": "09_vendor_poc.md",
+      "faiss_top": [
+        "09_vendor_poc.md",
+        "05_meeting_notes_2026-11-12.md",
+        "01_project_charter.md",
+        "03_risks.md"
+      ],
+      "clickhouse_top": [
+        "09_vendor_poc.md",
+        "05_meeting_notes_2026-11-12.md",
+        "01_project_charter.md",
+        "03_risks.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q17",
+      "expected_doc": "02_roadmap.md",
+      "faiss_top": [
+        "09_vendor_poc.md",
+        "08_status_2026-11-21.md",
+        "02_roadmap.md",
+        "07_status_2026-11-14.md"
+      ],
+      "clickhouse_top": [
+        "09_vendor_poc.md",
+        "08_status_2026-11-21.md",
+        "02_roadmap.md",
+        "07_status_2026-11-14.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q18",
+      "expected_doc": "08_status_2026-11-21.md",
+      "faiss_top": [
+        "07_status_2026-11-14.md",
+        "08_status_2026-11-21.md",
+        "02_roadmap.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "clickhouse_top": [
+        "07_status_2026-11-14.md",
+        "08_status_2026-11-21.md",
+        "02_roadmap.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q19",
+      "expected_doc": "03_risks.md",
+      "faiss_top": [
+        "03_risks.md",
+        "09_vendor_poc.md",
+        "03_risks.md",
+        "08_status_2026-11-21.md"
+      ],
+      "clickhouse_top": [
+        "03_risks.md",
+        "09_vendor_poc.md",
+        "03_risks.md",
+        "08_status_2026-11-21.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q20",
+      "expected_doc": "02_roadmap.md",
+      "faiss_top": [
+        "02_roadmap.md",
+        "02_roadmap.md",
+        "06_meeting_notes_2026-11-19.md",
+        "06_meeting_notes_2026-11-19.md"
+      ],
+      "clickhouse_top": [
+        "02_roadmap.md",
+        "02_roadmap.md",
+        "06_meeting_notes_2026-11-19.md",
+        "06_meeting_notes_2026-11-19.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q21",
+      "expected_doc": "08_status_2026-11-21.md",
+      "faiss_top": [
+        "09_vendor_poc.md",
+        "03_risks.md",
+        "05_meeting_notes_2026-11-12.md",
+        "03_risks.md"
+      ],
+      "clickhouse_top": [
+        "09_vendor_poc.md",
+        "03_risks.md",
+        "05_meeting_notes_2026-11-12.md",
+        "03_risks.md"
+      ],
+      "hit_faiss": false,
+      "hit_clickhouse": false,
+      "top1_same": true
+    },
+    {
+      "id": "q22",
+      "expected_doc": "08_status_2026-11-21.md",
+      "faiss_top": [
+        "04_dependencies.md",
+        "08_status_2026-11-21.md",
+        "04_dependencies.md",
+        "04_dependencies.md"
+      ],
+      "clickhouse_top": [
+        "04_dependencies.md",
+        "08_status_2026-11-21.md",
+        "04_dependencies.md",
+        "04_dependencies.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q23",
+      "expected_doc": null,
+      "faiss_top": [
+        "01_project_charter.md",
+        "03_risks.md",
+        "10_architecture.md",
+        "08_status_2026-11-21.md"
+      ],
+      "clickhouse_top": [
+        "01_project_charter.md",
+        "03_risks.md",
+        "10_architecture.md",
+        "08_status_2026-11-21.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q24",
+      "expected_doc": null,
+      "faiss_top": [
+        "10_architecture.md",
+        "01_project_charter.md",
+        "10_architecture.md",
+        "03_risks.md"
+      ],
+      "clickhouse_top": [
+        "10_architecture.md",
+        "01_project_charter.md",
+        "10_architecture.md",
+        "03_risks.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q25",
+      "expected_doc": null,
+      "faiss_top": [
+        "08_status_2026-11-21.md",
+        "07_status_2026-11-14.md",
+        "05_meeting_notes_2026-11-12.md",
+        "06_meeting_notes_2026-11-19.md"
+      ],
+      "clickhouse_top": [
+        "08_status_2026-11-21.md",
+        "07_status_2026-11-14.md",
+        "05_meeting_notes_2026-11-12.md",
+        "06_meeting_notes_2026-11-19.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q26",
+      "expected_doc": null,
+      "faiss_top": [
+        "05_meeting_notes_2026-11-12.md",
+        "04_dependencies.md",
+        "05_meeting_notes_2026-11-12.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "clickhouse_top": [
+        "05_meeting_notes_2026-11-12.md",
+        "04_dependencies.md",
+        "05_meeting_notes_2026-11-12.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q27",
+      "expected_doc": null,
+      "faiss_top": [
+        "04_dependencies.md",
+        "07_status_2026-11-14.md",
+        "04_dependencies.md",
+        "09_vendor_poc.md"
+      ],
+      "clickhouse_top": [
+        "04_dependencies.md",
+        "07_status_2026-11-14.md",
+        "04_dependencies.md",
+        "09_vendor_poc.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q28",
+      "expected_doc": null,
+      "faiss_top": [
+        "07_status_2026-11-14.md",
+        "02_roadmap.md",
+        "03_risks.md",
+        "09_vendor_poc.md"
+      ],
+      "clickhouse_top": [
+        "07_status_2026-11-14.md",
+        "02_roadmap.md",
+        "03_risks.md",
+        "09_vendor_poc.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q29",
+      "expected_doc": null,
+      "faiss_top": [
+        "08_status_2026-11-21.md",
+        "04_dependencies.md",
+        "06_meeting_notes_2026-11-19.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "clickhouse_top": [
+        "08_status_2026-11-21.md",
+        "04_dependencies.md",
+        "06_meeting_notes_2026-11-19.md",
+        "05_meeting_notes_2026-11-12.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    },
+    {
+      "id": "q30",
+      "expected_doc": null,
+      "faiss_top": [
+        "08_status_2026-11-21.md",
+        "07_status_2026-11-14.md",
+        "03_risks.md",
+        "09_vendor_poc.md"
+      ],
+      "clickhouse_top": [
+        "08_status_2026-11-21.md",
+        "07_status_2026-11-14.md",
+        "03_risks.md",
+        "09_vendor_poc.md"
+      ],
+      "hit_faiss": true,
+      "hit_clickhouse": true,
+      "top1_same": true
+    }
+  ]
+}

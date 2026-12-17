@@ -1,20 +1,23 @@
-"""Prompt templates (Russian).
+"""Backwards-compatible prompt accessors.
 
-Three prompts per task spec:
-- ANSWER_PROMPT: grounded answer with citations.
-- WEEKLY_STATUS_PROMPT: structured weekly report.
-- AGENT_SYSTEM_PROMPT: agent router instructions.
+Prompt texts live in ``app/prompts/*.md`` and are versioned through
+``app/prompts/manifest.json`` (see ``app/prompt_registry.py``). This module keeps
+the import surface used by ``app/rag.py`` / ``app/agent.py`` and the tests, so the
+migration from hardcoded strings to files stays behaviour-preserving.
+
+Rule: a change to a prompt file **or** to a ``build_*_user_prompt`` template is a
+prompt change — it needs a new manifest version, an evals run against baseline and
+a CHANGELOG entry (ТЗ §2.6).
 """
+from __future__ import annotations
+
+from app.prompt_registry import get_prompt
 
 DONT_KNOW = "В документах нет ответа на этот вопрос"
 
-ANSWER_SYSTEM_PROMPT = """Ты — ассистент руководителя проекта. Отвечай только по предоставленным фрагментам документов.
-Если ответа нет — напиши: «В документах нет ответа на этот вопрос».
-Для каждого утверждения указывай источник в формате [doc_id, section].
-В поле section используй ТОЧНОЕ название секции из контекста (например, «Реестр открытых рисков», «Изменения за последние две недели»); не придумывай названий секций.
-Не используй внешние знания. Не выдумывай факты, даты, имена и цифры.
-При противоречиях между документами предпочитай более свежий (по дате/версии) и явно это укажи.
-Если во фрагментах есть несколько версий одного статуса, покажи изменение (было → стало)."""
+ANSWER_SYSTEM_PROMPT = get_prompt("answer").text
+WEEKLY_STATUS_PROMPT = get_prompt("weekly_status").text
+AGENT_SYSTEM_PROMPT = get_prompt("agent_router").text
 
 
 def build_answer_user_prompt(context: str, question: str) -> str:
@@ -27,19 +30,6 @@ def build_answer_user_prompt(context: str, question: str) -> str:
     )
 
 
-WEEKLY_STATUS_PROMPT = """Сформируй недельный статус проекта по документам.
-Структура:
-1. Прогресс с прошлой недели.
-2. Открытые риски и владельцы.
-3. Блокеры и зависимости.
-4. Принятые решения.
-5. Следующие шаги.
-Каждый пункт — со ссылкой на источник [doc_id, section].
-В поле section используй ТОЧНОЕ название секции из контекста; не придумывай названий.
-Если данных нет — укажи «нет данных в документах».
-При противоречиях бери более свежий документ и укажи изменение (было → стало)."""
-
-
 def build_weekly_status_user_prompt(context: str) -> str:
     return (
         "Контекст (фрагменты документов проекта):\n"
@@ -47,11 +37,3 @@ def build_weekly_status_user_prompt(context: str) -> str:
         "Сформируй недельный статус по структуре из системной инструкции. "
         "В каждой ссылке [doc_id, section] указывай точное название секции из контекста."
     )
-
-
-AGENT_SYSTEM_PROMPT = """Ты — агент руководителя проекта. У тебя есть инструменты:
-- search_docs — поиск по документам;
-- get_open_risks — открытые риски;
-- get_dependencies — зависимости;
-- generate_weekly_status — недельный статус.
-Сначала выбери инструмент, затем сформируй ответ. Не выдумывай данные."""
