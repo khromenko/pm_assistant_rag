@@ -9,7 +9,14 @@ import pytest
 
 from app import tracing
 from app.tracing import build_event, get_tracer, reset_tracer, usage_tokens
-from app.tracing.backends import JsonlTracer, LangfuseTracer, MultiTracer, NullTracer
+from app.tracing.backends import (
+    ConsoleTracer,
+    JsonlTracer,
+    LangfuseTracer,
+    MultiTracer,
+    NullTracer,
+    format_console_line,
+)
 
 REQUIRED_KEYS = {
     "request_id",
@@ -38,6 +45,13 @@ def _event(**kwargs):
 
 def _read_lines(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+
+
+def trace_session():
+    """Private logger for console assertions so caplog does not see app-wide lines."""
+    import logging
+
+    return logging.getLogger(f"test.trace.{id(object())}")
 
 
 def test_jsonl_tracer_writes_one_line_per_event(tmp_path):
@@ -164,6 +178,7 @@ def test_null_and_factory_backends(tmp_path, monkeypatch):
 
     monkeypatch.setenv("TRACE_BACKEND", "jsonl")
     monkeypatch.setenv("TRACE_PATH", str(tmp_path / "factory.jsonl"))
+    monkeypatch.setenv("TRACE_CONSOLE", "false")  # без консольной надстройки — чистый JsonlTracer
     from app.config import get_settings
 
     get_settings.cache_clear()
@@ -184,6 +199,120 @@ def test_unknown_backend_is_reported(monkeypatch):
 
     with pytest.raises(ValueError):
         get_tracer()
+
+
+def test_console_tracer_logs_one_line_with_key_fields(monkeypatch):
+    import logging
+
+    session = trace_session()
+    from app.tracing.backends import ConsoleTracer
+
+    captured: list[logging.LogRecord] = []
+
+    class Collector(logging.Handler):
+        def emit(self, record):  # noqa: D401
+            captured.append(record)
+
+    target = logging.getLogger(session.name)
+    target.setLevel(logging.DEBUG)
+    handler = Collector()
+    target.addHandler(handler)
+    monkeypatch.setattr(target, "propagate", False)
+    try:
+        ConsoleTracer(session.name).emit(
+            _event(request_id="rid-1", retrieval_ms=25, llm_ms=1900)
+        )
+    finally:
+        target.removeHandler(handler)
+
+    assert len(captured) == 1
+    record = captured[0]
+    message = record.getMessage()
+    assert record.levelname == "INFO"
+    assert "rid=rid-1" in message
+    assert "route=search_docs" in message
+    assert "total=1925ms" in message
+
+
+def test_console_line_for_error_is_warning_and_has_error_text(monkeypatch):
+    import logging
+
+    session = trace_session()
+    from app.tracing.backends import ConsoleTracer
+
+    captured: list[logging.LogRecord] = []
+
+    class Collector(logging.Handler):
+        def emit(self, record):
+            captured.append(record)
+
+    target = logging.getLogger(session.name)
+    target.setLevel(logging.DEBUG)
+    handler = Collector()
+    target.addHandler(handler)
+    monkeypatch.setattr(target, "propagate", False)
+    try:
+        ConsoleTracer(session.name).emit(
+            _event(status="error", error="LLM call failed: timeout", request_id="rid-err")
+        )
+    finally:
+        target.removeHandler(handler)
+
+    assert len(captured) == 1
+    assert captured[0].levelname == "WARNING"
+    assert "status=error" in captured[0].getMessage()
+    assert "timeout" in captured[0].getMessage()
+
+
+def test_console_line_carries_no_document_text_or_pii():
+    from app.tracing import RetrievalHit
+
+    event = _event(
+        question="Письмо ivan@example.com про риски",
+        answer="Ответ на ivan@example.com [03_risks.md, Реестр открытых рисков]",
+        retrieval=[RetrievalHit(doc_id="03_risks.md", section="Реестр", score=0.9)],
+        citations=["[03_risks.md, Реестр открытых рисков]"],
+    )
+    line = format_console_line(event)
+    assert "ivan@example.com" not in line  # маскировка уже применена в событии
+    assert "Ответ" not in line  # тела ответа в консоли нет, только счётчики
+    assert "03_risks.md/Реестр" in line
+    assert "citations=1" in line
+
+
+def test_console_is_added_on_top_of_selected_backend(tmp_path, monkeypatch):
+    from app.config import get_settings
+
+    path = tmp_path / "traces.jsonl"
+    monkeypatch.setenv("TRACE_BACKEND", "jsonl")
+    monkeypatch.setenv("TRACE_PATH", str(path))
+    monkeypatch.setenv("TRACE_CONSOLE", "true")
+    get_settings.cache_clear()
+    reset_tracer()
+
+    tracer = get_tracer()
+    assert isinstance(tracer, MultiTracer)
+    assert {type(t) for t in tracer._tracers} == {JsonlTracer, ConsoleTracer}
+
+    tracing.emit(_event(request_id="rid-both"))
+    assert _read_lines(path)[0]["request_id"] == "rid-both"  # jsonl не сломан
+
+
+def test_console_can_be_switched_off_and_null_stays_null(tmp_path, monkeypatch):
+    from app.config import get_settings
+
+    monkeypatch.setenv("TRACE_BACKEND", "jsonl")
+    monkeypatch.setenv("TRACE_PATH", str(tmp_path / "traces.jsonl"))
+    monkeypatch.setenv("TRACE_CONSOLE", "false")
+    get_settings.cache_clear()
+    reset_tracer()
+    assert isinstance(get_tracer(), JsonlTracer)
+
+    monkeypatch.setenv("TRACE_BACKEND", "null")
+    monkeypatch.setenv("TRACE_CONSOLE", "true")
+    get_settings.cache_clear()
+    reset_tracer()
+    assert isinstance(get_tracer(), NullTracer)  # null не обрастает консолью
 
 
 def _use_jsonl(tmp_path, monkeypatch):

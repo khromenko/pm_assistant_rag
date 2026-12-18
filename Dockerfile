@@ -29,6 +29,9 @@ COPY scripts ./scripts
 COPY ui ./ui
 COPY data ./data
 COPY pyproject.toml ./
+# Streamlit читает .streamlit/config.toml из рабочего каталога: без него лог
+# вызовов API из ui-контейнера не попадает в stdout.
+COPY .streamlit ./.streamlit
 
 EXPOSE 8000 8501
 

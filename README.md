@@ -349,3 +349,20 @@ tests/      test_rag.py, test_api.py, test_agent.py
 docs/       DEMO.md
 Dockerfile, docker-compose.yml, .env.example, requirements.txt, pyproject.toml
 ```
+
+## Выполнение команд
+
+В среде Linux (WSL), активный venv находится в директории `.venv-linux`
+В среде Windows - `.venv`.
+Чтобы запустить скрипт через uv, мало активировать `.venv_linux`, 
+необходимо задать переменную среды UV_PROJECT_ENVIRONMENT, т.к. uv run по умолчанию использует `.venv`
+
+```bash
+
+# вар.1 - напрямую через python
+.venv-linux/bin/python scripts/<xxx.py>
+
+# вар.2 - с использованием uv (делает sync и сборку)
+export UV_PROJECT_ENVIRONMENT=.venv-linux
+uv run scripts/<xxx.py>
+```

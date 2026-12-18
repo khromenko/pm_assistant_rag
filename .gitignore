@@ -37,3 +37,4 @@ streamlit*.txt
 # Отчёты нагрузки (data/load/*.json) — маленькие агрегаты без текстов ответов,
 # их коммитим: на них ссылаются README и CHANGELOG.
 data/traces/
+tmp/

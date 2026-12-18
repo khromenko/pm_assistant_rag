@@ -2,8 +2,10 @@ services:
   api:
     build: .
     image: rag-project-assistant:latest
+    # --no-access-log: строка `GET /health 200 OK` на каждый healthcheck (раз в 15 с)засоряет лог докера; 
+    # вызовы API пишет сама ручка (app/main.py) 
     command: >
-      sh -c "python scripts/ingest.py && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+      sh -c "python scripts/ingest.py && uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-access-log"
     env_file:
       - .env
     environment:
@@ -16,6 +18,9 @@ services:
       # Override path via HF_CACHE_HOST in .env (default below).
       - ${HF_CACHE_HOST:-d:/AI_tools/huggingface}:/data/hf_cache
       - faiss_index:/data/faiss_index
+      # Трейсы — на хост: их видно из репозитория (grep по request_id), и они
+      # переживают пересоздание контейнера. Монтируем каталог, не файл.
+      - ./data/traces:/app/data/traces
     ports:
       - "8000:8000"
     healthcheck:
@@ -33,6 +38,8 @@ services:
       --server.address 0.0.0.0 --server.port 8501 --server.headless true
     environment:
       API_URL: http://api:8000
+      # UI — отдельный контейнер: вызовы API видны в его логе.
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
     ports:
       - "8501:8501"
     depends_on:

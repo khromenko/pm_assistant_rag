@@ -1,0 +1,7 @@
+# Логи UI: message про вызовы API (`API call POST /ask 2134ms rid=…`) должны быть
+# в stdout контейнера (`docker compose logs ui`), а не только в дебаг-панели Streamlit.
+[logger]
+level = "info"
+
+[server]
+headless = true

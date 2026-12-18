@@ -157,6 +157,9 @@ class Settings(BaseSettings):
     clickhouse_table: str = Field(default="rag_chunks")
     trace_backend: str = Field(default="jsonl")  # jsonl | langfuse | both | null
     trace_path: Path = Field(default=Path("data/traces/traces.jsonl"))
+    # Дубль трейса в лог приложения (консоль / docker logs): видно активность
+    # «внутри» без чтения jsonl. По умолчанию включено, TRACE_CONSOLE=false — выключить.
+    trace_console: bool = Field(default=True)
 
     # Langfuse self-hosted (используется только при TRACE_BACKEND=langfuse|both)
     langfuse_host: str = Field(default="http://localhost:3000")

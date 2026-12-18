@@ -105,6 +105,56 @@ class LangfuseTracer:
             self._warn(f"langfuse emit failed: {exc}")
 
 
+def format_console_line(event: TraceEvent) -> str:
+    """One human-readable line per trace for console logs (``docker logs``).
+
+    Deliberately short: the full event is in the JSONL file, grep by ``rid=``.
+    No document bodies here either — only ids/sections/scores.
+    """
+    parts = [
+        f"rid={event.request_id}",
+        f"route={event.route}",
+        f"status={event.status}",
+    ]
+    if event.don_t_know:
+        parts.append("dont_know=yes")
+    parts.append(f"total={event.latency_ms.total}ms")
+    parts.append(
+        f"retrieval={event.latency_ms.retrieval}ms llm={event.latency_ms.llm}ms"
+    )
+    if event.tokens.prompt or event.tokens.completion:
+        parts.append(f"tokens={event.tokens.prompt}+{event.tokens.completion}")
+    if event.cost_rub is not None:
+        parts.append(f"cost={event.cost_rub:.4f}RUB")
+    if event.retrieval:
+        hits = ", ".join(
+            f"{hit.doc_id}/{hit.section} ({hit.score:.2f})" for hit in event.retrieval[:3]
+        )
+        parts.append(f"hits=[{hits}]")
+    if event.citations:
+        parts.append(f"citations={len(event.citations)}")
+    if event.guardrails:
+        parts.append(f"guardrails={','.join(event.guardrails)}")
+    if event.error:
+        parts.append(f"error={event.error}")
+    return " ".join(parts)
+
+
+class ConsoleTracer:
+    """Duplicate of the JSONL trace in the application log (stdout / docker logs)."""
+
+    def __init__(self, logger_name: str = "rag-assistant.trace") -> None:
+        self._logger = logging.getLogger(logger_name)
+
+    def emit(self, event: TraceEvent) -> None:
+        try:
+            line = format_console_line(event)
+        except Exception:  # noqa: BLE001 - a broken line must not fail a request
+            line = f"rid={getattr(event, 'request_id', '')} (trace formatting failed)"
+        level = logging.WARNING if event.status == "error" else logging.INFO
+        self._logger.log(level, line)
+
+
 class MultiTracer:
     """Fan-out (``TRACE_BACKEND=both``): one failing backend never hides the others."""
 

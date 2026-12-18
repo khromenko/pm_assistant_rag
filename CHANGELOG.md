@@ -417,3 +417,55 @@
 
 **Статус DoD §3:** 10 закрыто, 2 частично осознанно (п.8 — только DeepSeek, п.10 — демо-профиль
 нагрузки вместо 50×5 мин), 1 открыт (п.13 — скриншоты за владельцем проекта).
+
+### P14. Наблюдаемость в Docker: трейсы на хост и вызовы API в логе (2026-12-18)
+
+**Зачем**
+- Трейсы жили в volume внутри контейнера: `grep` по `request_id` из репозитория не работал,
+  и они терялись при пересоздании контейнера.
+- `docker compose logs api` показывал только access-log uvicorn (`GET /health 200 OK` раз в
+  15 с на healthcheck) — сам вопрос, `rid` и замеры в логе не были видны.
+
+**Изменено**
+- `docker-compose.yml`: каталог трейсов примонтирован на хост — `./data/traces:/app/data/traces`
+  (монтируется каталог). Путь совпадает с дефолтным `trace_path`, поэтому конфиг не меняется.
+- `docker-compose.yml`: uvicorn запускается с `--no-access-log` — строка `/health` в логе API
+  больше не видна; нужные вызовы пишет сама ручка (см. ниже), `/health` не логируется.
+- `app/tracing/backends.py`: `ConsoleTracer` + `format_console_line` — одна строка на трейс в
+  лог приложения (`rag-assistant.trace`): `rid=`, `route=`, `status=`, `total=`, латентность
+  `retrieval=/llm=`, токены, стоимость, `hits=[doc_id/section (score)]`, `citations=`,
+  `guardrails=`, `error=`. Тела ответа и текстов документов в строке нет — только счётчики и
+  id разделов. `status=error` идёт уровнем WARNING. Управление: `TRACE_CONSOLE` (по умолчанию
+  `true`), `TRACE_BACKEND=null` консоль не включает.
+- `app/tracing/__init__.py`, `app/config.py`: `trace_console: bool = True`; при включённом флаге
+  `get_tracer()` отдаёт `MultiTracer([<выбранный бэкенд>, ConsoleTracer()])`. Консоль —
+  надстройка, а не отдельный бэкенд; запись в JSONL не меняется.
+- `app/main.py`: логгер `rag-assistant.api` пишет вход и исход каждой ручки:
+  `API /ask rid=… question='…'` (вопрос после `app.pii.mask_text`, обрезан до 80 символов) и
+  `API /ask rid=… latency=42ms mode=rag dont_know=False sources=3`. Для `/weekly_status` —
+  `project`, `sources`, `chars`. Ошибки — строкой `error=502: …` / `error=503: …`.
+  Формат логов задан явно (`%(asctime)s %(levelname)s %(name)s: %(message)s`).
+  `/health` не логируется — иначе access-log просто заменяется тем же шумом.
+- `app/api_client.py`: логгер `rag-assistant.api_client` — UI отдельный контейнер, его лог
+  отдельный: `API call POST /ask 2160ms rid=<request_id>` (для `/health` без `rid`).
+- `.streamlit/config.toml` (новый) + `COPY .streamlit ./.streamlit` в `Dockerfile`: Streamlit
+  читает конфиг из рабочего каталога, без него INFO-логи `api_client` не попадают в stdout
+  контейнера. `ui` в `docker-compose.yml` получил `LOG_LEVEL` (по умолчанию INFO).
+- `README.md`: раздел «Выполнение команд» — `.venv-linux` vs `.venv` и `UV_PROJECT_ENVIRONMENT`
+  для `uv run` в WSL.
+
+**Прогоны (факт)**
+- `pytest -q` → 144 passed, EXIT=0 (P13: 133; добавлено 11 тестов: `test_tracing.py` 5 —
+  формат консольной строки, WARNING при ошибке, отсутствие текста ответа/ПДн в строке,
+  включение консоли поверх бэкенда, `TRACE_CONSOLE=false`, `null` не обрастает консолью;
+  `test_api.py` 6 — лог `/ask` с `rid` и вопросом, маскировка ПДн в вопросе, `error=502`,
+  `/weekly_status` с `latency/chars`, молчание `/health`, лог исходящего вызова `api_client`).
+- Существующий `test_null_and_factory_backends` не ослаблен: в нём явно выставлен
+  `TRACE_CONSOLE=false`, потому что `TRACE_CONSOLE` по умолчанию теперь `true` и
+  `get_tracer()` возвращает `MultiTracer`, а не голый `JsonlTracer`.
+- Прогон `scripts/evaluate.py` не выполнялся: промпты, конфиг качества, чанкинг и модель
+  не менялись (только логирование и compose), поведение RAG-ответа не затронуто.
+
+**Заметки**
+- Метрики качества в README не менялись; счётчик тестов — из вывода прогона выше.
+- DoD §3 не меняется: P14 — эксплуатационная обвязка, а не новый пункт приёмки.
